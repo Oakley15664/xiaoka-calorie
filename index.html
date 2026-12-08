@@ -365,14 +365,15 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
         <div class="notes" style="margin-top:4px">🔒 小提醒：登入後，紀錄會存在網站管理者的雲端資料庫，<strong>其他使用者看不到，但管理者看得到</strong>。不想上傳的話就不要登入，紀錄只會留在你自己的手機。</div></div>
       <div class="row" style="gap:8px">
         <button id="googleBtn" hidden>用 Google 登入</button>
-        <button id="emailBtn">用 Email 登入／註冊</button>
+        <button id="emailBtn">登入／註冊</button>
         <button id="logoutBtn" hidden>登出</button>
       </div>
     </div>
     <form id="emailForm" hidden>
-      <input type="email" id="authEmail" placeholder="你的 Email" autocomplete="email" required>
+      <input type="text" id="authEmail" placeholder="帳號名稱（例：xiaoka、小卡，自己取）" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
       <input type="password" id="authPass" placeholder="密碼（至少 6 個字）" autocomplete="current-password" minlength="6" required>
       <div class="row"><button class="primary" type="submit" id="loginBtn">登入</button><button type="button" id="signupBtn">第一次用：註冊</button></div>
+      <span class="notes">不用填 Email。帳號名稱和密碼自己取，換手機時用同一組登入就好。⚠️ 忘記密碼沒辦法自己找回，請記好（真的忘了可以請網站管理者幫忙重設）。</span>
       <span class="notes" id="authMsg"></span>
     </form>
   </section>
@@ -795,7 +796,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   async function onSignedIn(user) {
     if (sync.user && sync.user.id === user.id) return;
     sync.user = user;
-    $("acctState").textContent = `已登入：${user.email || "Google 帳號"}。紀錄會自動同步到雲端，其他使用者看不到。`;
+    $("acctState").textContent = `已登入：${user.user_metadata?.username || (user.email || "").replace(/@xiaoka-calorie\.vercel\.app$/, "") || "Google 帳號"}。紀錄會自動同步到雲端，其他使用者看不到。`;
     $("googleBtn").hidden = true; $("emailBtn").hidden = true; $("emailForm").hidden = true; $("logoutBtn").hidden = false;
     syncNote("同步中…");
     const flag = "migrated-" + user.id;
@@ -834,9 +835,20 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     document.addEventListener("visibilitychange", () => { if (!document.hidden && sync.user) pull().then(flush).catch(() => {}); });
     window.addEventListener("online", () => flush());
   }
+  // Username login: Supabase needs an email, so map the name to a placeholder address (no mail is ever sent; confirm email is off).
+  const USER_DOMAIN = "xiaoka-calorie.vercel.app";
+  function loginEmail(name) {
+    name = String(name || "").trim();
+    if (name.includes("@")) return name.toLowerCase(); // older accounts made with a real email
+    const n = name.toLowerCase();
+    const local = /^[a-z0-9._-]{1,30}$/.test(n) && !/^[._-]|[._-]$|\.\./.test(n) ? n
+      : "x" + [...new TextEncoder().encode(name)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    return `${local}@${USER_DOMAIN}`;
+  }
   const authMsg = (m, err) => { $("authMsg").textContent = m; $("authMsg").style.color = err ? "var(--warn)" : ""; };
-  const AUTH_ERR = (e) => /Invalid login/i.test(e?.message || "") ? "Email 或密碼不對。第一次用請按「註冊」。"
-    : /already registered|already exists/i.test(e?.message || "") ? "這個 Email 已經註冊過了，請直接按「登入」。"
+  const AUTH_ERR = (e) => /Invalid login/i.test(e?.message || "") ? "帳號名稱或密碼不對。第一次用請按「註冊」。"
+    : /already registered|already exists/i.test(e?.message || "") ? "這個帳號名稱已經有人用了，換一個；如果是你自己註冊過的，請直接按「登入」。"
+    : /email/i.test(e?.message || "") && /invalid/i.test(e?.message || "") ? "這個帳號名稱不能用，請換一個（英文、數字或中文都可以）。"
     : /Password should be/i.test(e?.message || "") ? "密碼太短了，至少要 6 個字。"
     : /confirm/i.test(e?.message || "") ? "需要先到信箱確認（請網站管理員關掉 Email 確認）。"
     : "登入失敗，請稍後再試。";
@@ -844,13 +856,13 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   $("emailForm").addEventListener("submit", async (e) => {
     e.preventDefault(); if (!sync.client) return;
     authMsg("登入中…");
-    const { error } = await sync.client.auth.signInWithPassword({ email: $("authEmail").value.trim(), password: $("authPass").value });
+    const { error } = await sync.client.auth.signInWithPassword({ email: loginEmail($("authEmail").value), password: $("authPass").value });
     authMsg(error ? AUTH_ERR(error) : "", !!error);
   });
   $("signupBtn").onclick = async () => {
     if (!sync.client || !$("emailForm").reportValidity()) return;
     authMsg("註冊中…");
-    const { data, error } = await sync.client.auth.signUp({ email: $("authEmail").value.trim(), password: $("authPass").value });
+    const { data, error } = await sync.client.auth.signUp({ email: loginEmail($("authEmail").value), password: $("authPass").value, options: { data: { username: $("authEmail").value.trim() } } });
     if (error) authMsg(AUTH_ERR(error), true);
     else if (!data.session) authMsg("註冊成功，但需要先到信箱確認（請網站管理員關掉 Email 確認）。", true);
     else authMsg("");
