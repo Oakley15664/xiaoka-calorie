@@ -720,8 +720,8 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 
   // ---------- Cloud sync (optional): Supabase auth + one table "records" with row-level security ----------
   // Fill these two after creating the Supabase project. Both are public values (safe in page source).
-  const SB_URL = "";
-  const SB_KEY = "";
+  const SB_URL = "https://ilecpcvichofeeraynmk.supabase.co";
+  const SB_KEY = "sb_publishable_Wt2COA5Jye7ijHK8aLHHEA_lmYB6jgZ";
   const SB_GOOGLE = false; // set true after enabling the Google provider in Supabase
   const sync = { client: null, user: null, busy: false, queue: store.get("sync-queue", []) };
   if (!Array.isArray(sync.queue)) sync.queue = [];
