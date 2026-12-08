@@ -724,7 +724,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   // Fill these two after creating the Supabase project. Both are public values (safe in page source).
   const SB_URL = "https://ilecpcvichofeeraynmk.supabase.co";
   const SB_KEY = "sb_publishable_Wt2COA5Jye7ijHK8aLHHEA_lmYB6jgZ";
-  const SB_GOOGLE = false; // set true after the Google provider is enabled in Supabase; until then the sync panel stays hidden
+  const SB_GOOGLE = true; // set true after the Google provider is enabled in Supabase; until then the sync panel stays hidden
   const sync = { client: null, user: null, busy: false, queue: store.get("sync-queue", []) };
   if (!Array.isArray(sync.queue)) sync.queue = [];
   function enqueue(coll, id, data) {
