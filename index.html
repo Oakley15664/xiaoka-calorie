@@ -173,15 +173,29 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .guide > details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
 .to-top { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
 .to-top b { font-size: 18px; line-height: 1; }
-.topnav { position: sticky; top: 0; z-index: 40; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 8px 4px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.topnav::-webkit-scrollbar { display: none; }
-.topnav a { flex: none; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 500; white-space: nowrap; }
-.topnav a.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.topnav a[hidden] { display: none; }
-.topnav a i { font-style: normal; margin-right: 4px; }
-@media (max-width: 520px) { .topnav { gap: 5px; } .topnav a { padding: 5px 9px; font-size: 13px; } .topnav a i { display: none; } }
 .bench a[href="#guideSec"] { color: var(--accent); font-weight: 600; }
-#mealSec, #logSec, #statsPanel, #goalSec, #accountPanel, #guideSec, #logTitle, #result { scroll-margin-top: 64px; }
+/* Menu: a solid green bar on wide screens, an app-style bottom tab bar on phones. */
+.topnav { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 16px; background: var(--accent); box-shadow: 0 -10px 0 6px var(--bg), 0 6px 18px rgba(20,60,35,.22); }
+.topnav a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: var(--accent-ink); border-radius: 11px; padding: 9px 10px; font-size: 15px; font-weight: 700; white-space: nowrap; transition: background .15s, color .15s; }
+.topnav a:hover { background: color-mix(in srgb, var(--accent-ink) 16%, transparent); }
+.topnav a.on { background: var(--accent-ink); color: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.topnav a[hidden] { display: none; }
+.topnav a i { font-style: normal; font-size: 18px; line-height: 1; }
+.topnav a:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -3px; }
+#mealSec, #logSec, #statsPanel, #goalSec, #accountPanel, #guideSec, #logTitle, #result { scroll-margin-top: 76px; }
+@media (max-width: 720px) {
+  .topnav { position: fixed; top: auto; left: 0; right: 0; bottom: 0; gap: 0; padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); border-radius: 0; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+  .topnav a { position: relative; flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 7px 2px 6px; border-radius: 12px; color: var(--ink); font-size: 11.5px; font-weight: 500; }
+  .topnav a i { font-size: 22px; transition: transform .15s; }
+  .topnav a:hover { background: transparent; }
+  .topnav a.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; box-shadow: none; }
+  .topnav a.on i { transform: translateY(-1px) scale(1.08); }
+  .topnav a.on::before { content: ""; position: absolute; top: -5px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+  .topnav a:focus-visible { outline-color: var(--accent); }
+  .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .to-top { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); padding: 8px 14px; font-size: 13px; }
+  #mealSec, #logSec, #statsPanel, #goalSec, #accountPanel, #guideSec, #logTitle, #result { scroll-margin-top: 16px; }
+}
 /* Even button rows: equal widths, same height, easy to tap */
 .btn3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .btn3 > button, .btn3 > a, .btn3 > .btnlike { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 6px; font-size: 15px; text-align: center; white-space: nowrap; }
@@ -195,8 +209,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .daynav > button { padding: 6px 12px; }
 .daynav #toToday { grid-column: 1 / -1; }
 .period { display: grid !important; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
-.period > button { min-height: 40px; }
-.period > strong { min-width: 0 !important; }
+.period > button { min-height: 40px; white-space: nowrap; padding-inline: 8px; }
+.period > strong { min-width: 0 !important; white-space: nowrap; }
+@media (max-width: 400px) { .period > button { font-size: 13px; padding-inline: 6px; } .period > strong { font-size: 13px; } }
 .period > .sync { grid-column: 1 / -1; }
 .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
 .onetap { width: 100%; font-size: 17px; padding: 14px 18px; margin-top: 6px; }
@@ -1415,9 +1430,14 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   setKind("meal");
   // Highlight the menu item for the section on screen.
   const navLinks = [...document.querySelectorAll(".topnav a")];
+  const markNav = (href) => navLinks.forEach((a) => { const on = a.getAttribute("href") === href; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  // A tapped tab stays lit while the page scrolls there (two panels can share a row on wide screens).
+  let navLock = 0;
+  navLinks.forEach((a) => a.addEventListener("click", () => { markNav(a.getAttribute("href")); navLock = Date.now() + 1200; }));
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((ents) => {
-      ents.forEach((en) => { if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id)); });
+      if (Date.now() < navLock) return;
+      ents.forEach((en) => { if (en.isIntersecting) markNav("#" + en.target.id); });
     }, { rootMargin: "-70px 0px -60% 0px" });
     navLinks.forEach((a) => { const t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
   }
