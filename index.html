@@ -351,7 +351,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       <ul class="rules">
         <li><strong>按「一鍵貼上並記錄」沒反應？</strong>有些瀏覽器不讓網頁讀剪貼簿，點「改用手動貼上」，在框裡長按選「貼上」就好。</li>
         <li><strong>說「讀不到結果」？</strong>要複製到 AI 的整段回答（含 <code>{</code> 和 <code>}</code>）。如果 AI 回了一般文字，跟它說「只回 JSON」再複製一次。</li>
-        <li><strong>紀錄存在哪？</strong>沒登入時只存在你這支手機的瀏覽器裡。登入「雲端同步」後會存到雲端，只有你自己看得到，換手機登入同一個帳號就會回來。清除瀏覽器資料或換手機前，請先按「今天吃了什麼」旁邊的「備份」，到新手機按「還原」。</li>
+        <li><strong>紀錄存在哪？</strong>沒登入時只存在你這支手機的瀏覽器裡。登入「雲端同步」後會存到網站管理者的雲端資料庫：其他使用者看不到你的紀錄，但<strong>網站管理者看得到</strong>。換手機登入同一個帳號，紀錄就會回來。不想上傳就不要登入。清除瀏覽器資料或換手機前，請先按「今天吃了什麼」旁邊的「備份」，到新手機按「還原」。</li>
         <li><strong>要付錢嗎？</strong>網站免費。各家 AI 的免費版每天能傳的訊息和照片有上限，用完可以換另一個 AI 用，或等一段時間再用。</li>
         <li><strong>準嗎？</strong>照片估算誤差大約 20–30%，拍營養標示最準。</li>
       </ul>
@@ -361,7 +361,8 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   <section class="panel" id="accountPanel" hidden>
     <div class="account">
       <div><strong>☁️ 雲端同步</strong><span class="tag" style="margin-left:6px">選用</span>
-        <div class="notes" id="acctState">登入後紀錄會存到雲端，換手機、清掉瀏覽器也不會不見。不登入也能照常使用。</div></div>
+        <div class="notes" id="acctState">登入後紀錄會存到雲端，換手機、清掉瀏覽器也不會不見。不登入也能照常使用。</div>
+        <div class="notes" style="margin-top:4px">🔒 小提醒：登入後，紀錄會存在網站管理者的雲端資料庫，<strong>其他使用者看不到，但管理者看得到</strong>。不想上傳的話就不要登入，紀錄只會留在你自己的手機。</div></div>
       <div class="row" style="gap:8px">
         <button id="googleBtn" hidden>用 Google 登入</button>
         <button id="emailBtn">用 Email 登入／註冊</button>
@@ -794,7 +795,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   async function onSignedIn(user) {
     if (sync.user && sync.user.id === user.id) return;
     sync.user = user;
-    $("acctState").textContent = `已登入：${user.email || "Google 帳號"}。紀錄會自動同步到雲端，只有你看得到。`;
+    $("acctState").textContent = `已登入：${user.email || "Google 帳號"}。紀錄會自動同步到雲端，其他使用者看不到。`;
     $("googleBtn").hidden = true; $("emailBtn").hidden = true; $("emailForm").hidden = true; $("logoutBtn").hidden = false;
     syncNote("同步中…");
     const flag = "migrated-" + user.id;
