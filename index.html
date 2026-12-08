@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小卡路里">
-<meta name="description" content="拍照算熱量：用你自己的 Claude 分析餐點，紀錄每天吃了什麼。">
+<meta name="description" content="拍照算熱量：用你自己的 AI（Claude、ChatGPT、Gemini）分析餐點，紀錄每天吃了什麼。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
@@ -137,8 +137,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .guide summary { cursor: pointer; font-weight: 700; font-size: 18px; }
 .guide h3 { font-size: 16px; margin: 18px 0 6px; }
 .guide ol { margin: 6px 0; padding-left: 22px; display: grid; gap: 6px; }
-.guide .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
+.tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
 .onetap { width: 100%; font-size: 17px; padding: 14px 18px; margin-top: 6px; }
+.account { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.account form { display: grid; gap: 8px; margin-top: 10px; }
+.account input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
 .guide code { background: var(--bg); border-radius: 6px; padding: 1px 6px; }
 .status { font-size: 14px; color: var(--muted); min-height: 1.6em; }
 .status.err { color: var(--warn); }
@@ -260,24 +263,24 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   <section class="panel guide">
     <details id="guide">
       <summary>📖 使用教學（第一次用請看）</summary>
-      <p class="notes">小卡路里不會自己看照片，照片是交給<strong>你自己的 Claude</strong>分析（免費版就可以），再把 Claude 的回答貼回這裡，網站幫你算總熱量、記錄和做每週／每月統計。有兩種用法，選一種就好：</p>
+      <p class="notes">小卡路里不會自己看照片，照片是交給<strong>你自己手機上的 AI</strong>分析：<strong>Claude、ChatGPT、Gemini</strong> 都可以，用免費版就好。再把 AI 的回答貼回這裡，網站幫你算總熱量、記錄和做每週／每月統計。</p>
 
-      <h3>方法一：建一個 Claude 專案<span class="tag">推薦・只要設定一次</span></h3>
-      <p class="notes">設定好之後，每次只要在專案裡丟照片，不用再複製提示詞。免費版最多可以建 5 個專案。</p>
-      <ol>
-        <li>按這個按鈕，複製「專案指示」：<button id="copyInst" style="padding:6px 14px;font-size:14px">複製專案指示</button></li>
-        <li>用瀏覽器打開 <a href="https://claude.ai/projects" target="_blank" rel="noopener">claude.ai/projects</a>（手機瀏覽器也可以），登入你的 Claude 帳號。</li>
-        <li>按右上角「<strong>+ New Project</strong>」（新專案），名稱填「小卡路里」，建立。如果有看到「Project coordinator」的選項，把它關掉。</li>
-        <li>在專案裡按「<strong>Set project instructions</strong>」（設定專案指示），把剛剛複製的內容貼上，按「<strong>Save instructions</strong>」儲存。</li>
-      </ol>
+      <h3>方法一：設定一次專屬助手<span class="tag">推薦</span></h3>
+      <p class="notes">先按這個按鈕，複製「小卡指示」：<button id="copyInst" style="padding:6px 14px;font-size:14px">複製小卡指示</button>　再依你用的 AI 做：</p>
+      <ul class="rules">
+        <li><strong>Claude：</strong>用瀏覽器打開 <a href="https://claude.ai/projects" target="_blank" rel="noopener">claude.ai/projects</a> → 按「<strong>+ New Project</strong>」（新專案），名稱填「小卡路里」（有「Project coordinator」選項就關掉）→ 按「<strong>Set project instructions</strong>」（設定專案指示）→ 貼上 → 儲存。免費版可以建 5 個專案。</li>
+        <li><strong>Gemini：</strong>用瀏覽器打開 <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> → 左下「<strong>設定</strong>」→「<strong>Gem</strong>」→「<strong>新增 Gem</strong>」，名稱填「小卡路里」，指示欄貼上 → 儲存。建好之後手機的 Gemini App 也找得到。</li>
+        <li><strong>ChatGPT：</strong>在左側選單找「<strong>專案</strong>」→「新專案」，名稱填「小卡路里」→ 打開專案的設定，在「<strong>指示</strong>」貼上 → 儲存。</li>
+        <li>找不到上面這些選項（有些免費帳號沒有）？沒關係，用下面的方法二，每次多貼一段提示詞就好。</li>
+      </ul>
       <p class="notes"><strong>之後每次記一餐：</strong></p>
       <ol>
-        <li>在 Claude 打開「小卡路里」專案，開一個新對話。</li>
-        <li>拍照或選照片送出（餐點、營養標示、菜單截圖都可以）。想補充就打一句，例如「飯只吃一半」「這是營養標示，我吃了半包」。不想拍照也可以直接打字「雞腿便當＋無糖綠茶」。</li>
-        <li>長按 Claude 的回答，選「複製」（或按回答下方的複製圖示），回到這個網站，按「<strong>📋 一鍵貼上並記錄</strong>」，就記好了。</li>
+        <li>打開「小卡路里」專案或 Gem，開新對話。</li>
+        <li>拍照或選照片送出（餐點、營養標示、菜單截圖都可以）。想補充就打一句，例如「飯只吃一半」。不想拍照也可以直接打字「雞腿便當＋無糖綠茶」。</li>
+        <li>按 AI 回答下方的「複製」圖示（或長按選複製），回到這個網站，按「<strong>📋 一鍵貼上並記錄</strong>」，就記好了。</li>
         <li>常吃的東西可以在結果下方按「存成常吃」，下次點一下就好。</li>
       </ol>
-      <p class="notes">體重機 App 的截圖也可以丟進同一個專案，一樣複製回答按「一鍵貼上並記錄」，網站會自動填進體重、體脂。</p>
+      <p class="notes">體重機 App 的截圖也可以丟給同一個助手，一樣複製回答按「一鍵貼上並記錄」，網站會自動填進體重、體脂。</p>
 
       <h3>把小卡路里加到手機主畫面<span class="tag">像 App 一樣一點就開</span></h3>
       <ul class="rules">
@@ -289,20 +292,38 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       <h3>方法二：每次複製提示詞</h3>
       <ol>
         <li>在下面「記一餐」選「餐點照片」「營養標示」或「打字」。</li>
-        <li>按「複製提示詞」，再按「打開 Claude」。</li>
-        <li>在 Claude 貼上提示詞，附上照片送出。</li>
-        <li>複製 Claude 的回答，回來按「一鍵貼上並記錄」。</li>
+        <li>按「複製提示詞」，再打開你用的 AI（Claude、ChatGPT 或 Gemini）。</li>
+        <li>貼上提示詞，附上照片送出。</li>
+        <li>複製 AI 的回答，回來按「一鍵貼上並記錄」。</li>
       </ol>
 
       <h3>常見問題</h3>
       <ul class="rules">
         <li><strong>按「一鍵貼上並記錄」沒反應？</strong>有些瀏覽器不讓網頁讀剪貼簿，點「改用手動貼上」，在框裡長按選「貼上」就好。</li>
-        <li><strong>說「讀不到結果」？</strong>要複製到 Claude 整段回答（含 <code>{</code> 和 <code>}</code>）。如果 Claude 回了一般文字，跟它說「只回 JSON」再複製一次。</li>
-        <li><strong>紀錄存在哪？</strong>只存在你這支手機的瀏覽器裡，不會上傳，別人看不到。清除瀏覽器資料或換手機前，請先按「今天吃了什麼」旁邊的「備份」，到新手機按「還原」。</li>
-        <li><strong>要付錢嗎？</strong>網站免費。Claude 免費版每天能傳的訊息有上限，用完要等一段時間才能再用。</li>
+        <li><strong>說「讀不到結果」？</strong>要複製到 AI 的整段回答（含 <code>{</code> 和 <code>}</code>）。如果 AI 回了一般文字，跟它說「只回 JSON」再複製一次。</li>
+        <li><strong>紀錄存在哪？</strong>沒登入時只存在你這支手機的瀏覽器裡。登入「雲端同步」後會存到雲端，只有你自己看得到，換手機登入同一個帳號就會回來。清除瀏覽器資料或換手機前，請先按「今天吃了什麼」旁邊的「備份」，到新手機按「還原」。</li>
+        <li><strong>要付錢嗎？</strong>網站免費。各家 AI 的免費版每天能傳的訊息和照片有上限，用完可以換另一個 AI 用，或等一段時間再用。</li>
         <li><strong>準嗎？</strong>照片估算誤差大約 20–30%，拍營養標示最準。</li>
       </ul>
     </details>
+  </section>
+
+  <section class="panel" id="accountPanel" hidden>
+    <div class="account">
+      <div><strong>☁️ 雲端同步</strong><span class="tag" style="margin-left:6px">選用</span>
+        <div class="notes" id="acctState">登入後紀錄會存到雲端，換手機、清掉瀏覽器也不會不見。不登入也能照常使用。</div></div>
+      <div class="row" style="gap:8px">
+        <button id="googleBtn" hidden>用 Google 登入</button>
+        <button id="emailBtn">用 Email 登入／註冊</button>
+        <button id="logoutBtn" hidden>登出</button>
+      </div>
+    </div>
+    <form id="emailForm" hidden>
+      <input type="email" id="authEmail" placeholder="你的 Email" autocomplete="email" required>
+      <input type="password" id="authPass" placeholder="密碼（至少 6 個字）" autocomplete="current-password" minlength="6" required>
+      <div class="row"><button class="primary" type="submit" id="loginBtn">登入</button><button type="button" id="signupBtn">第一次用：註冊</button></div>
+      <span class="notes" id="authMsg"></span>
+    </form>
   </section>
 
   <section class="bench">
@@ -323,25 +344,26 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
         <label for="note">補充說明（選填，可以讓估算更準）</label>
         <input type="text" id="note" placeholder="例：飯只吃一半、無糖綠茶、這包吐司我吃了半份">
       </div>
-      <p class="notes">已經照教學建好 Claude 專案？直接在專案裡傳照片，複製回答後按第 3 步的「一鍵貼上並記錄」就好。</p>
+      <p class="notes">已經照教學設定好專屬助手？直接在那裡傳照片，複製回答後按第 3 步的「一鍵貼上並記錄」就好。</p>
       <ol class="steps">
         <li><div><strong>複製提示詞</strong>
-          <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">打開 Claude</a></div>
+          <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button></div>
+          <div class="row" style="gap:8px"><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn-link" id="openGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn-link" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
           <details><summary class="notes" id="peekSum">複製不了？點這裡長按全選提示詞</summary><div class="prompt-peek" id="promptPeek"></div></details></div></li>
-        <li><div><strong id="step2">在 Claude 貼上提示詞，附上照片後送出</strong>
-          <p class="notes" id="step2note">用 Claude App 或 claude.ai 都可以，照片直接在 Claude 裡拍或選。</p></div></li>
-        <li><div><strong>在 Claude 複製回答，回來按這顆</strong>
+        <li><div><strong id="step2">打開上面任一個 AI，貼上提示詞，附上照片後送出</strong>
+          <p class="notes" id="step2note">用 App 或網頁都可以，照片直接在 AI 裡拍或選。</p></div></li>
+        <li><div><strong>複製 AI 的回答，回來按這顆</strong>
           <button class="primary onetap" id="oneTap">📋 一鍵貼上並記錄</button>
           <p class="notes">會自動讀取剪貼簿、算好熱量並加入今天的紀錄。手機問要不要允許「貼上」時，請按允許。</p>
           <details id="manualWrap"><summary class="notes">按了沒反應？改用手動貼上</summary>
-            <textarea id="answer" placeholder="長按這裡選「貼上」，貼上 Claude 的回答（前後多貼了別的字也沒關係）"></textarea>
+            <textarea id="answer" placeholder="長按這裡選「貼上」，貼上 AI 的回答（前後多貼了別的字也沒關係）"></textarea>
             <div class="row"><button class="primary" id="go">送出並記錄</button></div>
           </details></div></li>
       </ol>
-      <label class="check"><input type="checkbox" id="wantTips"> 請 Claude 附上飲食建議</label>
+      <label class="check"><input type="checkbox" id="wantTips"> 請 AI 附上飲食建議</label>
       <div class="status" id="status" role="status"></div>
       <div class="field">
-        <span class="label">常吃清單（點一下直接加入今天，不用再問 Claude）</span>
+        <span class="label">常吃清單（點一下直接加入今天，不用再問 AI）</span>
         <div class="favs" id="favs"></div>
       </div>
     </div>
@@ -374,12 +396,12 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
           </select></div>
       </div>
       <div class="res-head">
-        <span class="label">體重機數據：自己輸入，或請 Claude 讀體重機 App 截圖</span>
+        <span class="label">體重機數據：自己輸入，或請 AI 讀體重機 App 截圖</span>
         <button class="scanbtn" id="scanCopy">複製讀截圖提示詞</button>
       </div>
       <div class="scan-paste" id="scanPaste" hidden>
-        <span class="notes">到 Claude 貼上提示詞、附上體重機截圖，再把回答貼在這裡：</span>
-        <textarea id="scanAnswer" placeholder="貼上 Claude 的回答"></textarea>
+        <span class="notes">到 AI 貼上提示詞、附上體重機截圖，再把回答貼在這裡：</span>
+        <textarea id="scanAnswer" placeholder="貼上 AI 的回答"></textarea>
         <div class="row"><button class="primary" id="scanGo">自動填入</button></div>
       </div>
       <div class="grid3">
@@ -634,27 +656,155 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   if (meals.some(isSample)) { meals = meals.filter((m) => !isSample(m)); store.set("meals-v2", meals); }
   let bodies = store.get("body-v2", []);
   if (!Array.isArray(bodies)) bodies = [];
-  let cloud = null;
   const syncNote = (msg) => { $("syncNote").textContent = msg; };
-  const cloudFail = () => syncNote("雲端儲存失敗，這筆先存在這台裝置。");
 
   async function addMeal(m) {
     if (isSample(m)) return;
     m.id = newId();
     FIELDS.forEach((f) => { m[f] = Math.round((Number(m[f]) || 0) * 10) / 10; });
     meals = meals.concat([m]); store.set("meals-v2", meals); renderAll();
-    if (cloud) { try { await cloud.meals.doc(m.id).set(m); } catch { cloudFail(); } }
+    enqueue("meals", m.id, m);
   }
   async function delMeal(id) {
     meals = meals.filter((x) => x.id !== id); store.set("meals-v2", meals); renderAll();
-    if (cloud) { try { await cloud.meals.doc(id).delete(); } catch { cloudFail(); } }
+    enqueue("meals", id, null);
   }
   async function saveBody(b) {
     bodies = bodies.filter((x) => x.date !== b.date).concat([b]); store.set("body-v2", bodies); renderAll();
-    if (cloud) { try { await cloud.body.doc(b.date).set(b); } catch { cloudFail(); } }
+    enqueue("body", b.date, b);
   }
 
-  function saveProfileCloud() {}
+  // ---------- Cloud sync (optional): Supabase auth + one table "records" with row-level security ----------
+  // Fill these two after creating the Supabase project. Both are public values (safe in page source).
+  const SB_URL = "";
+  const SB_KEY = "";
+  const SB_GOOGLE = false; // set true after enabling the Google provider in Supabase
+  const sync = { client: null, user: null, busy: false, queue: store.get("sync-queue", []) };
+  if (!Array.isArray(sync.queue)) sync.queue = [];
+  function enqueue(coll, id, data) {
+    if (!sync.user) return; // signed out: local only; first sign-in uploads everything
+    sync.queue = sync.queue.filter((o) => !(o.coll === coll && o.id === id)).concat([{ coll, id, data }]);
+    store.set("sync-queue", sync.queue);
+    flush();
+  }
+  let profTimer = null;
+  function saveProfileCloud() {
+    clearTimeout(profTimer);
+    profTimer = setTimeout(() => enqueue("profile", "main", Object.fromEntries(profileIds.map((k) => [k, $(k).value]))), 1500);
+  }
+  async function flush() {
+    if (!sync.user || sync.busy || !sync.queue.length) return;
+    sync.busy = true;
+    const ops = sync.queue.slice();
+    try {
+      const ups = ops.filter((o) => o.data).map((o) => ({ user_id: sync.user.id, coll: o.coll, id: String(o.id), data: o.data, updated_at: new Date().toISOString() }));
+      for (let i = 0; i < ups.length; i += 500) {
+        const { error } = await sync.client.from("records").upsert(ups.slice(i, i + 500));
+        if (error) throw error;
+      }
+      for (const d of ops.filter((o) => !o.data)) {
+        const { error } = await sync.client.from("records").delete().match({ user_id: sync.user.id, coll: d.coll, id: String(d.id) });
+        if (error) throw error;
+      }
+      sync.queue = sync.queue.filter((o) => !ops.includes(o)); store.set("sync-queue", sync.queue);
+      syncNote("已同步到雲端 ✓");
+    } catch {
+      syncNote("雲端同步暫停，紀錄先存在這支手機，連上網後會自動補傳。");
+    } finally {
+      sync.busy = false;
+      if (sync.queue.length && sync.queue.some((o) => !ops.includes(o))) flush();
+    }
+  }
+  // Cloud is the source of truth, except changes still waiting to upload.
+  async function pull() {
+    if (!sync.user) return;
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sync.client.from("records").select("coll,id,data").range(from, from + 999);
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < 1000) break;
+    }
+    const pend = new Map(sync.queue.map((o) => [o.coll + "/" + o.id, o]));
+    const merge = (coll, local, key) => {
+      const out = new Map();
+      rows.filter((r) => r.coll === coll).forEach((r) => out.set(String(r.id), r.data));
+      local.forEach((x) => { const k = String(x[key]); if (pend.has(coll + "/" + k)) out.set(k, x); });
+      pend.forEach((o) => { if (o.coll === coll && !o.data) out.delete(String(o.id)); });
+      return [...out.values()].filter(Boolean);
+    };
+    meals = merge("meals", meals, "id").filter((m) => m.date && !isSample(m)); store.set("meals-v2", meals);
+    bodies = merge("body", bodies, "date").filter((b) => b.date); store.set("body-v2", bodies);
+    favs = merge("favs", favs, "id").sort((a, b) => (b.at || 0) - (a.at || 0)); store.set("favs-v1", favs); renderFavs();
+    const prof = rows.find((r) => r.coll === "profile");
+    if (prof && !pend.has("profile/main")) { profileIds.forEach((k) => { if (prof.data[k] != null && prof.data[k] !== "") $(k).value = prof.data[k]; }); store.set("profile", prof.data); }
+    renderTargets(); renderAll();
+  }
+  async function onSignedIn(user) {
+    if (sync.user && sync.user.id === user.id) return;
+    sync.user = user;
+    $("acctState").textContent = `已登入：${user.email || "Google 帳號"}。紀錄會自動同步到雲端，只有你看得到。`;
+    $("googleBtn").hidden = true; $("emailBtn").hidden = true; $("emailForm").hidden = true; $("logoutBtn").hidden = false;
+    syncNote("同步中…");
+    const flag = "migrated-" + user.id;
+    if (!store.get(flag, false)) {
+      // First sign-in on this phone: upload what is already here.
+      meals.forEach((m) => enqueue("meals", m.id, m));
+      bodies.forEach((b) => enqueue("body", b.date, b));
+      favs.forEach((f) => enqueue("favs", f.id, f));
+      store.set(flag, true);
+    }
+    try { await pull(); await flush(); if (!sync.queue.length) syncNote("已同步到雲端 ✓"); }
+    catch { syncNote("雲端連線較慢，先顯示這支手機上的紀錄。"); }
+  }
+  function onSignedOut() {
+    sync.user = null; sync.queue = []; store.set("sync-queue", []);
+    $("acctState").textContent = "登入後紀錄會存到雲端，換手機、清掉瀏覽器也不會不見。不登入也能照常使用。";
+    $("googleBtn").hidden = !SB_GOOGLE; $("emailBtn").hidden = false; $("logoutBtn").hidden = true;
+    syncNote("紀錄存在這支手機的瀏覽器裡。");
+  }
+  function initSync() {
+    if (!SB_URL || !SB_KEY) return;
+    $("accountPanel").hidden = false; $("googleBtn").hidden = !SB_GOOGLE;
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    sc.onload = async () => {
+      sync.client = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
+      sync.client.auth.onAuthStateChange((ev, session) => {
+        if (session?.user) setTimeout(() => onSignedIn(session.user), 0);
+        else if (ev === "SIGNED_OUT") onSignedOut();
+      });
+      const { data } = await sync.client.auth.getSession();
+      if (data?.session?.user) onSignedIn(data.session.user);
+    };
+    sc.onerror = () => syncNote("雲端同步暫時連不上，紀錄先存在這支手機。");
+    document.head.appendChild(sc);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && sync.user) pull().then(flush).catch(() => {}); });
+    window.addEventListener("online", () => flush());
+  }
+  const authMsg = (m, err) => { $("authMsg").textContent = m; $("authMsg").style.color = err ? "var(--warn)" : ""; };
+  const AUTH_ERR = (e) => /Invalid login/i.test(e?.message || "") ? "Email 或密碼不對。第一次用請按「註冊」。"
+    : /already registered|already exists/i.test(e?.message || "") ? "這個 Email 已經註冊過了，請直接按「登入」。"
+    : /Password should be/i.test(e?.message || "") ? "密碼太短了，至少要 6 個字。"
+    : /confirm/i.test(e?.message || "") ? "需要先到信箱確認（請網站管理員關掉 Email 確認）。"
+    : "登入失敗，請稍後再試。";
+  $("emailBtn").onclick = () => { $("emailForm").hidden = !$("emailForm").hidden; if (!$("emailForm").hidden) $("authEmail").focus(); };
+  $("emailForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); if (!sync.client) return;
+    authMsg("登入中…");
+    const { error } = await sync.client.auth.signInWithPassword({ email: $("authEmail").value.trim(), password: $("authPass").value });
+    authMsg(error ? AUTH_ERR(error) : "", !!error);
+  });
+  $("signupBtn").onclick = async () => {
+    if (!sync.client || !$("emailForm").reportValidity()) return;
+    authMsg("註冊中…");
+    const { data, error } = await sync.client.auth.signUp({ email: $("authEmail").value.trim(), password: $("authPass").value });
+    if (error) authMsg(AUTH_ERR(error), true);
+    else if (!data.session) authMsg("註冊成功，但需要先到信箱確認（請網站管理員關掉 Email 確認）。", true);
+    else authMsg("");
+  };
+  $("googleBtn").onclick = () => sync.client?.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+  $("logoutBtn").onclick = async () => { await sync.client?.auth.signOut(); onSignedOut(); };
 
   // ---------- Backup / restore ----------
   const backupNote = (m) => { $("backupNote").textContent = m; };
@@ -685,6 +835,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       favs = [...fv.values()].sort((a, b) => (b.at || 0) - (a.at || 0)); store.set("favs-v1", favs); renderFavs();
       if (d.profile) profileIds.forEach((k) => { if (d.profile[k] != null && d.profile[k] !== "") $(k).value = d.profile[k]; });
       renderTargets();
+      meals.forEach((m) => enqueue("meals", m.id, m)); bodies.forEach((b) => enqueue("body", b.date, b)); favs.forEach((f) => enqueue("favs", f.id, f));
       backupNote(`已還原：現在共有 ${meals.length} 筆餐點、${bodies.length} 筆體重。`);
     } catch { backupNote("這個檔案不是小卡路里的備份檔。"); }
   });
@@ -701,16 +852,16 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     f.id = newId(); f.at = Date.now();
     FIELDS.forEach((k) => { f[k] = Math.round((Number(f[k]) || 0) * 10) / 10; });
     favs = [f].concat(favs.filter((x) => x.title !== f.title)); store.set("favs-v1", favs); renderFavs(); renderResult();
-    if (cloud) { try { await cloud.favs.doc(f.id).set(f); } catch { cloudFail(); } }
+    enqueue("favs", f.id, f);
   }
   async function delFav(id) {
     favs = favs.filter((x) => x.id !== id); store.set("favs-v1", favs); renderFavs();
-    if (cloud) { try { await cloud.favs.doc(id).delete(); } catch {} }
+    enqueue("favs", id, null);
   }
   function renderFavs() {
     $("favs").innerHTML = favs.length
       ? favs.map((f) => `<span class="fav"><button class="add" data-fav="${esc(f.id)}" aria-label="把 ${esc(f.title)} 加入今天">＋ ${esc(f.title)}<span class="num">${r0(f.kcal)}</span></button><button class="x" data-unfav="${esc(f.id)}" aria-label="從常吃清單移除 ${esc(f.title)}">×</button></span>`).join("")
-      : `<p class="empty">分析完一餐後按「存成常吃」，下次點一下就能加入，不用再叫 Claude。</p>`;
+      : `<p class="empty">分析完一餐後按「存成常吃」，下次點一下就能加入，不用再問 AI。</p>`;
   }
   $("favs").addEventListener("click", (e) => {
     const a = e.target.closest("[data-fav]"), x = e.target.closest("[data-unfav]");
@@ -917,9 +1068,9 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 
   let kind = "meal";
   const STEP2 = {
-    meal: ["在 Claude 貼上提示詞，附上餐點照片後送出", "用 Claude App 或 claude.ai 都可以，照片直接在 Claude 裡拍或選。菜單、店家截圖也可以。"],
-    label: ["在 Claude 貼上提示詞，附上營養標示照片後送出", "拍清楚包裝上的「營養標示」那一塊就好。"],
-    text: ["在 Claude 貼上提示詞後送出", "打字模式不用附照片。"]
+    meal: ["打開上面任一個 AI，貼上提示詞，附上餐點照片後送出", "用 App 或網頁都可以，照片直接在 AI 裡拍或選。菜單、店家截圖也可以。"],
+    label: ["打開上面任一個 AI，貼上提示詞，附上營養標示照片後送出", "拍清楚包裝上的「營養標示」那一塊就好。"],
+    text: ["打開上面任一個 AI，貼上提示詞後送出", "打字模式不用附照片。"]
   };
   function setKind(k) {
     kind = k;
@@ -933,7 +1084,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   $("kindLabel").onclick = () => setKind("label");
   $("kindText").onclick = () => setKind("text");
 
-  const PROJECT_INST = `你是「小卡路里」的熱量估算助手。我每次傳照片或文字，你都只回一段 JSON，不要其他文字，不要用工具、不要建立檔案或 artifact。全部用繁體中文。
+  const PROJECT_INST = `你是「小卡路里」的熱量估算助手。我每次傳照片或文字，你都只回一段 JSON（可以放在 json 程式碼區塊裡），不要其他說明文字，不要用工具、不要建立檔案、畫布或 artifact。JSON 一律用半形符號，數字欄位只填數字不加單位。文字內容用繁體中文。
 
 依我傳的內容判斷 kind：
 - meal（餐點照片、菜單、店家截圖）：估算照片中每樣食物與飲料的營養（台灣常見份量與做法，含油、醬、含糖飲料）。portion 如「約 1 碗 200 g」；g=可食重量公克（飲料填毫升）。若畫面寫了熱量，kcal 照用標示值，蛋白質、碳水、脂肪依食物類型估算，並讓 蛋白質×4＋碳水×4＋脂肪×9 約等於該熱量，notes 註明「熱量為標示值，營養素為估算」。沒有食物則 is_food=false、items 空。
@@ -948,7 +1099,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   $("copyInst").onclick = async () => {
     const ok = await copyText(PROJECT_INST);
     $("copyInst").textContent = ok ? "已複製 ✓" : "複製失敗，請改用方法二";
-    setTimeout(() => { $("copyInst").textContent = "複製專案指示"; }, 3000);
+    setTimeout(() => { $("copyInst").textContent = "複製小卡指示"; }, 3000);
   };
   const CHAT = "（請直接回答，不要用工具或建立檔案，回覆只要一段 JSON。）\n";
   function buildPrompt() {
@@ -961,6 +1112,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     const p = buildPrompt();
     $("promptPeek").textContent = p;
     $("openClaude").href = "https://claude.ai/new?q=" + encodeURIComponent(p);
+    $("openGPT").href = "https://chatgpt.com/?q=" + encodeURIComponent(p);
   }
   ["note", "textInput"].forEach((id) => $(id).addEventListener("input", refreshPrompt));
   $("wantTips").addEventListener("change", refreshPrompt);
@@ -976,37 +1128,71 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   $("copyPrompt").onclick = async () => {
     if (kind === "text" && !$("textInput").value.trim()) { setStatus("請先輸入吃了什麼，例如「雞腿便當＋無糖綠茶」。", true); return; }
     refreshPrompt();
-    if (await copyText(buildPrompt())) setStatus(kind === "text" ? "已複製！到 Claude 貼上送出，回來按「一鍵貼上並記錄」。" : "已複製！到 Claude 貼上、附上照片送出，回來按「一鍵貼上並記錄」。");
+    if (await copyText(buildPrompt())) setStatus(kind === "text" ? "已複製！到 AI 貼上送出，回來按「一鍵貼上並記錄」。" : "已複製！到 AI 貼上、附上照片送出，回來按「一鍵貼上並記錄」。");
     else { $("promptPeek").closest("details").open = true; setStatus("這個瀏覽器不讓網頁複製，請長按下方的提示詞全選複製。", true); }
   };
 
   // Pull the JSON object out of a chat reply (code fences, extra words around it are fine).
   function parseAnswer(t) {
-    t = String(t || "").replace(/```(?:json)?/gi, "").replace(/[“”]/g, '"');
+    t = String(t || "")
+      .replace(/[​-‍﻿]/g, "")
+      .replace(/```[a-zA-Z]*/g, "\n")
+      .replace(/[“”＂]/g, '"').replace(/[‘’]/g, "'");
+    if (!/[{]/.test(t)) t = t.replace(/｛/g, "{").replace(/｝/g, "}").replace(/：/g, ":").replace(/，/g, ",").replace(/［/g, "[").replace(/］/g, "]");
+    const tryParse = (x) => {
+      const fixes = [(y) => y, (y) => y.replace(/,\s*([}\]])/g, "$1"), (y) => y.replace(/\/\/[^\n"]*$/gm, "").replace(/,\s*([}\]])/g, "$1").replace(/:\s*NaN/g, ": null")];
+      for (const f of fixes) { try { const v = JSON.parse(f(x)); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} }
+      return null;
+    };
+    // Each balanced {...} block, string-aware; keep the first one that looks like our data.
+    const blocks = [];
+    for (let i = t.indexOf("{"); i >= 0 && blocks.length < 20; i = t.indexOf("{", i + 1)) {
+      let depth = 0, str = false, esc = false;
+      for (let j = i; j < t.length; j++) {
+        const c = t[j];
+        if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
+        if (c === '"') str = true;
+        else if (c === "{") depth++;
+        else if (c === "}" && --depth === 0) { blocks.push(t.slice(i, j + 1)); i = j; break; }
+      }
+    }
+    let first = null;
+    for (const blk of blocks) {
+      const v = tryParse(blk); if (!v) continue;
+      if (Array.isArray(v.items) || "weight_kg" in v || "body_fat_pct" in v) return normalize(v);
+      first = first || v;
+    }
     const a = t.indexOf("{"), b = t.lastIndexOf("}");
-    if (a < 0 || b <= a) return null;
-    try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
+    return first ? normalize(first) : (a >= 0 && b > a ? normalize(tryParse(t.slice(a, b + 1))) : null);
+  }
+  // Numbers may come back as "300 kcal" or "約 20"; keep just the number.
+  function normalize(v) {
+    if (!v) return v;
+    const num = (x) => (typeof x === "number" ? x : x == null || x === "" ? x : (m => (m ? parseFloat(m[0]) : null))(String(x).replace(/,/g, "").match(/-?\d+(\.\d+)?/)));
+    if (Array.isArray(v.items)) v.items.forEach((it) => { if (it && typeof it === "object") ["g", "kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sodium_mg"].forEach((k) => { if (k in it) it[k] = num(it[k]); }); });
+    ["weight_kg", "body_fat_pct", "bmr_kcal", "bmi", "height_cm", "age", "target_weight_kg"].forEach((k) => { if (k in v) v[k] = num(v[k]); });
+    return v;
   }
 
   // Parse a pasted Claude reply, show it, and add it to today's log in one go.
   function handleAnswer(raw) {
     raw = String(raw || "").trim();
-    if (!raw) { setStatus("剪貼簿是空的。請先在 Claude 長按回答，選「複製」。", true); return false; }
+    if (!raw) { setStatus("剪貼簿是空的。請先在 AI 的回答下方按「複製」。", true); return false; }
     const data = parseAnswer(raw);
     if (data && typeof data === "object" && !Array.isArray(data.items) && ("weight_kg" in data || "body_fat_pct" in data)) {
       fillScan(data);
       setStatus("這是體重機的數據，已經填到「我一天需要多少」那一區了。");
       return true;
     }
-    if (!data || typeof data !== "object") { setStatus("讀不到 Claude 的結果。請確認複製的是 Claude 的整段回答（要包含 { 和 }），或跟 Claude 說「只回 JSON」再複製一次。", true); return false; }
-    if (data.is_food === false) { setStatus("Claude 說這張照片裡看不到食物，換一張試試。", true); return false; }
+    if (!data || typeof data !== "object") { setStatus("讀不到 AI 的結果。請確認複製的是整段回答（要包含 { 和 }），或跟 AI 說「只回 JSON」再複製一次。", true); return false; }
+    if (data.is_food === false) { setStatus("AI 說這張照片裡看不到食物，換一張試試。", true); return false; }
     data.items = (Array.isArray(data.items) ? data.items : []).filter((it) => it && typeof it === "object");
-    if (!data.items.length) { setStatus("結果裡沒有食物項目，請再請 Claude 分析一次。", true); return false; }
+    if (!data.items.length) { setStatus("結果裡沒有食物項目，請 AI 再分析一次。", true); return false; }
     delete data.sample; delete data.faved;
     data.kind = ["meal", "label", "text"].includes(data.kind) ? data.kind : kind;
     if (data.kind !== "label") applyRef(data);
     const sig = JSON.stringify(data.items);
-    if (sig === lastLogged) { current = current || data; renderResult(); setStatus("這筆剛剛已經記過了。要記新的一餐，請先在 Claude 複製新的回答。", true); return false; }
+    if (sig === lastLogged) { current = current || data; renderResult(); setStatus("這筆剛剛已經記過了。要記新的一餐，請先複製 AI 新的回答。", true); return false; }
     data.logged = true;
     current = data;
     addMeal({ date: today(), at: Date.now(), title: String(data.title || "一餐").slice(0, 60), kind: data.kind, ...totals(data.items) });
@@ -1034,7 +1220,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     $("scanPaste").hidden = false;
     const ok = await copyText(SCAN_PROMPT + CHAT);
     $("scanStatus").classList.remove("err");
-    $("scanStatus").textContent = ok ? "已複製讀截圖提示詞，到 Claude 貼上並附上截圖。" : "無法複製，請手動輸入數字。";
+    $("scanStatus").textContent = ok ? "已複製讀截圖提示詞，到 AI 貼上並附上截圖。" : "無法複製，請手動輸入數字。";
   };
   $("scanGo").onclick = () => {
     const st = $("scanStatus");
@@ -1072,6 +1258,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   renderFavs();
   renderTargets();
   setKind("meal");
+  initSync();
   // iPhone Shortcut "傳給小卡" opens /#add=<Claude reply> (or ?add=): log it, then clean the URL.
   (() => {
     let raw = null;
