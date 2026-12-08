@@ -171,6 +171,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .flow li.arrow::before { content: "🐾→"; }
 }
 .guide > details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.to-top { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
+.to-top b { font-size: 18px; line-height: 1; }
 .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
 .onetap { width: 100%; font-size: 17px; padding: 14px 18px; margin-top: 6px; }
 .account { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
@@ -294,6 +296,52 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     <p class="say" id="mascotSay">汪！我是邊境牧羊犬小卡，今天吃了什麼，拍給我看看吧。</p>
   </header>
 
+  <section class="bench">
+    <div class="panel">
+      <div class="res-head">
+        <h2>記一餐</h2>
+        <div class="seg" role="group" aria-label="輸入方式">
+          <button id="kindMeal" aria-pressed="true">餐點照片</button>
+          <button id="kindLabel" aria-pressed="false">營養標示</button>
+          <button id="kindText" aria-pressed="false">打字</button>
+        </div>
+      </div>
+      <div class="field" id="textWrap" hidden>
+        <label for="textInput">吃了什麼（打字最省，不用傳照片）</label>
+        <textarea id="textInput" placeholder="例：雞腿便當＋無糖綠茶&#10;例：麥味登 椒麻雞塊 5 塊、中杯奶茶半糖"></textarea>
+      </div>
+      <div class="field" id="noteWrap">
+        <label for="note">補充說明（選填，可以讓估算更準）</label>
+        <input type="text" id="note" placeholder="例：飯只吃一半、無糖綠茶、這包吐司我吃了半份">
+      </div>
+      <p class="notes">已經照教學設定好專屬助手？直接在那裡傳照片，複製回答後按第 3 步的「一鍵貼上並記錄」就好。</p>
+      <ol class="steps">
+        <li><div><strong>複製提示詞</strong>
+          <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button></div>
+          <div class="row" style="gap:8px"><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn-link" id="openGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
+          <p class="notes">按 Claude 或 ChatGPT 會自動幫你複製提示詞，打開後在輸入框長按「貼上」就好。</p>
+          <details><summary class="notes" id="peekSum">複製不了？點這裡長按全選提示詞</summary><div class="prompt-peek" id="promptPeek"></div></details></div></li>
+        <li><div><strong id="step2">打開上面任一個 AI，貼上提示詞，附上照片後送出</strong>
+          <p class="notes" id="step2note">用 App 或網頁都可以，照片直接在 AI 裡拍或選。</p></div></li>
+        <li><div><strong>複製 AI 的回答，回來按這顆</strong>
+          <button class="primary onetap" id="oneTap">📋 一鍵貼上並記錄</button>
+          <p class="notes">會自動讀取剪貼簿、算好熱量並加入今天的紀錄。手機問要不要允許「貼上」時，請按允許。</p>
+          <details id="manualWrap"><summary class="notes">按了沒反應？改用手動貼上</summary>
+            <textarea id="answer" placeholder="長按這裡選「貼上」，貼上 AI 的回答（前後多貼了別的字也沒關係）"></textarea>
+            <div class="row"><button class="primary" id="go">送出並記錄</button></div>
+          </details></div></li>
+      </ol>
+      <label class="check"><input type="checkbox" id="wantTips"> 請 AI 附上飲食建議</label>
+      <div class="status" id="status" role="status"></div>
+      <div class="field">
+        <span class="label">常吃清單（點一下直接加入今天，不用再問 AI）</span>
+        <div class="favs" id="favs"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="result" aria-live="polite"></div>
+  </section>
+
   <section class="panel guide">
     <h2 class="flow-title">怎麼用？3 步就記好一餐</h2>
     <div class="flow-once"><span>⚙️ <b>第一次用</b>：按「複製小卡指示」，貼到你的 AI（Claude 或 ChatGPT 的專案），之後就不用再貼。</span><button id="copyInst2" style="padding:4px 12px;font-size:13px">複製小卡指示</button></div>
@@ -371,51 +419,6 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     <span class="notes" id="authMsg"></span>
   </section>
 
-  <section class="bench">
-    <div class="panel">
-      <div class="res-head">
-        <h2>記一餐</h2>
-        <div class="seg" role="group" aria-label="輸入方式">
-          <button id="kindMeal" aria-pressed="true">餐點照片</button>
-          <button id="kindLabel" aria-pressed="false">營養標示</button>
-          <button id="kindText" aria-pressed="false">打字</button>
-        </div>
-      </div>
-      <div class="field" id="textWrap" hidden>
-        <label for="textInput">吃了什麼（打字最省，不用傳照片）</label>
-        <textarea id="textInput" placeholder="例：雞腿便當＋無糖綠茶&#10;例：麥味登 椒麻雞塊 5 塊、中杯奶茶半糖"></textarea>
-      </div>
-      <div class="field" id="noteWrap">
-        <label for="note">補充說明（選填，可以讓估算更準）</label>
-        <input type="text" id="note" placeholder="例：飯只吃一半、無糖綠茶、這包吐司我吃了半份">
-      </div>
-      <p class="notes">已經照教學設定好專屬助手？直接在那裡傳照片，複製回答後按第 3 步的「一鍵貼上並記錄」就好。</p>
-      <ol class="steps">
-        <li><div><strong>複製提示詞</strong>
-          <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button></div>
-          <div class="row" style="gap:8px"><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn-link" id="openGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
-          <p class="notes">按 Claude 或 ChatGPT 會自動幫你複製提示詞，打開後在輸入框長按「貼上」就好。</p>
-          <details><summary class="notes" id="peekSum">複製不了？點這裡長按全選提示詞</summary><div class="prompt-peek" id="promptPeek"></div></details></div></li>
-        <li><div><strong id="step2">打開上面任一個 AI，貼上提示詞，附上照片後送出</strong>
-          <p class="notes" id="step2note">用 App 或網頁都可以，照片直接在 AI 裡拍或選。</p></div></li>
-        <li><div><strong>複製 AI 的回答，回來按這顆</strong>
-          <button class="primary onetap" id="oneTap">📋 一鍵貼上並記錄</button>
-          <p class="notes">會自動讀取剪貼簿、算好熱量並加入今天的紀錄。手機問要不要允許「貼上」時，請按允許。</p>
-          <details id="manualWrap"><summary class="notes">按了沒反應？改用手動貼上</summary>
-            <textarea id="answer" placeholder="長按這裡選「貼上」，貼上 AI 的回答（前後多貼了別的字也沒關係）"></textarea>
-            <div class="row"><button class="primary" id="go">送出並記錄</button></div>
-          </details></div></li>
-      </ol>
-      <label class="check"><input type="checkbox" id="wantTips"> 請 AI 附上飲食建議</label>
-      <div class="status" id="status" role="status"></div>
-      <div class="field">
-        <span class="label">常吃清單（點一下直接加入今天，不用再問 AI）</span>
-        <div class="favs" id="favs"></div>
-      </div>
-    </div>
-
-    <div class="panel" id="result" aria-live="polite"></div>
-  </section>
 
   <section class="lower">
     <div class="panel">
@@ -520,6 +523,8 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   </section>
 
   <section class="panel" id="sampleResult" aria-label="範例結果"></section>
+
+  <button class="to-top" id="toTop" hidden aria-label="回到最上面"><b>↑</b>回到最上面</button>
 
   <footer>
     <span>熱量與營養素是根據照片做的估算，份量、油量和醬料都會影響結果，誤差可能在 20–30% 左右；拍營養標示會準很多。僅供參考，不能取代營養師或醫師的建議。</span>
@@ -1318,6 +1323,10 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   renderFavs();
   renderTargets();
   setKind("meal");
+  const toTop = $("toTop");
+  const onScroll = () => { toTop.hidden = window.scrollY < 500; };
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  toTop.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   initSync();
   // iPhone Shortcut "傳給小卡" opens /#add=<Claude reply> (or ?add=): log it, then clean the URL.
   (() => {
