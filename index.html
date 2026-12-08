@@ -137,6 +137,40 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .guide summary { cursor: pointer; font-weight: 700; font-size: 18px; }
 .guide h3 { font-size: 16px; margin: 18px 0 6px; }
 .guide ol { margin: 6px 0; padding-left: 22px; display: grid; gap: 6px; }
+/* Flowchart: three steps, vertical on phones, a row on wider screens */
+.flow-title { font-family: var(--font-display); font-size: 20px; margin: 0 0 4px; }
+.flow-once { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--warn-soft); border: 2px dashed var(--carbs); border-radius: 16px; padding: 8px 12px; font-size: 13px; margin: 8px 0 14px; }
+.flow-once b { color: var(--warn); }
+.guide .flow { display: grid; grid-template-columns: 1fr; gap: 0; list-style: none; margin: 0; padding: 0; }
+.flow li { position: relative; display: grid; grid-template-columns: 58px 1fr; gap: 12px; align-items: center; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 12px 14px; }
+.flow li:nth-child(1) { border-color: color-mix(in srgb, var(--fat) 45%, transparent); }
+.flow li:nth-child(3) { border-color: color-mix(in srgb, var(--protein) 45%, transparent); }
+.flow li:nth-child(5) { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.flow .ico { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; position: relative; }
+.flow li:nth-child(1) .ico { background: color-mix(in srgb, var(--fat) 16%, transparent); }
+.flow li:nth-child(3) .ico { background: color-mix(in srgb, var(--protein) 16%, transparent); }
+.flow li:nth-child(5) .ico { background: var(--accent-soft); }
+.flow .ico i { position: absolute; top: -4px; left: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 12px/22px var(--font-num); text-align: center; font-style: normal; }
+.flow strong { display: block; font-size: 16px; }
+.flow span { display: block; font-size: 13px; color: var(--muted); }
+.flow .ai { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.flow .ai em { font-style: normal; font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--ink); }
+.flow li.arrow { background: none; border: 0; padding: 2px 0; grid-template-columns: 1fr; justify-items: center; font-size: 18px; color: var(--muted); letter-spacing: 6px; }
+.flow li.arrow::before { content: "🐾 ↓"; }
+.flow-done { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.flow-done img { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; animation: hop 1.6s ease-in-out infinite; }
+.flow-done .bubble { position: relative; background: var(--accent-soft); color: var(--ink); border-radius: 16px; padding: 8px 12px; font-size: 14px; }
+.flow-done .bubble::before { content: ""; position: absolute; left: -7px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-left: 0; border-right-color: var(--accent-soft); }
+@keyframes hop { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .flow-done img { animation: none; } }
+@media (min-width: 760px) {
+  .guide .flow { grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; }
+  .flow .ai { justify-content: center; }
+  .flow li { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .flow li.arrow { align-self: center; padding: 0 4px; letter-spacing: 0; }
+  .flow li.arrow::before { content: "🐾→"; }
+}
+.guide > details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
 .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
 .onetap { width: 100%; font-size: 17px; padding: 14px 18px; margin-top: 6px; }
 .account { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
@@ -261,8 +295,18 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   </header>
 
   <section class="panel guide">
+    <h2 class="flow-title">怎麼用？3 步就記好一餐</h2>
+    <div class="flow-once"><span>⚙️ <b>第一次用</b>：按「複製小卡指示」，貼到你的 AI（Claude 專案／ChatGPT 專案／Gemini Gem），之後就不用再貼。</span><button id="copyInst2" style="padding:4px 12px;font-size:13px">複製小卡指示</button></div>
+    <ol class="flow" aria-label="記一餐的流程">
+      <li><div class="ico" aria-hidden="true"><i>1</i>📸</div><div><strong>拍給 AI 看</strong><span>在專屬助手裡丟餐點照片、營養標示，或直接打字</span><div class="ai" aria-label="可以用的 AI"><em>Claude</em><em>ChatGPT</em><em>Gemini</em></div></div></li>
+      <li class="arrow" aria-hidden="true"></li>
+      <li><div class="ico" aria-hidden="true"><i>2</i>📋</div><div><strong>複製回答</strong><span>按 AI 回答下方的「複製」圖示</span></div></li>
+      <li class="arrow" aria-hidden="true"></li>
+      <li><div class="ico" aria-hidden="true"><i>3</i>🐶</div><div><strong>一鍵貼上</strong><span>回到這裡按「📋 一鍵貼上並記錄」</span></div></li>
+    </ol>
+    <div class="flow-done"><img src="/icon-192.png" alt="" aria-hidden="true"><div class="bubble">汪！小卡幫你算好熱量、記進今天了 ✓</div></div>
     <details id="guide">
-      <summary>📖 使用教學（第一次用請看）</summary>
+      <summary>📖 詳細教學（第一次用請看）</summary>
       <p class="notes">小卡路里不會自己看照片，照片是交給<strong>你自己手機上的 AI</strong>分析：<strong>Claude、ChatGPT、Gemini</strong> 都可以，用免費版就好。再把 AI 的回答貼回這裡，網站幫你算總熱量、記錄和做每週／每月統計。</p>
 
       <h3>方法一：設定一次專屬助手<span class="tag">推薦</span></h3>
@@ -1096,11 +1140,13 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 
 例外：如果是體重機 App 截圖，改回這個格式（age 只填實際年齡，身體年齡不算；target_weight_kg 取「標準體重」或「目標體重」；看不到填 null）：
 {"measured_date":"YYYY-MM-DD","weight_kg":null,"body_fat_pct":null,"bmr_kcal":null,"bmi":null,"height_cm":null,"age":null,"sex":"f|m","target_weight_kg":null}`;
-  $("copyInst").onclick = async () => {
-    const ok = await copyText(PROJECT_INST);
-    $("copyInst").textContent = ok ? "已複製 ✓" : "複製失敗，請改用方法二";
-    setTimeout(() => { $("copyInst").textContent = "複製小卡指示"; }, 3000);
-  };
+  ["copyInst", "copyInst2"].forEach((id) => {
+    $(id).onclick = async () => {
+      const ok = await copyText(PROJECT_INST);
+      $(id).textContent = ok ? "已複製 ✓" : "複製失敗，請看詳細教學的方法二";
+      setTimeout(() => { $(id).textContent = "複製小卡指示"; }, 3000);
+    };
+  });
   const CHAT = "（請直接回答，不要用工具或建立檔案，回覆只要一段 JSON。）\n";
   function buildPrompt() {
     const tips = $("wantTips").checked;
@@ -1271,7 +1317,6 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     setTimeout(() => handleAnswer(raw), 0);
   })();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
-  if (!store.get("seen-guide", false)) { $("guide").open = true; store.set("seen-guide", true); }
   syncNote(meals.length ? "紀錄存在這支手機的瀏覽器裡，記得偶爾按「備份」。" : "紀錄只存在這支手機的瀏覽器裡，不會上傳。");
   setStatus("選好上面的方式，照 1、2、3 步驟做就可以。");
 })();
