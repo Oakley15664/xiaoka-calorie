@@ -174,6 +174,33 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .to-top { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
 .to-top b { font-size: 18px; line-height: 1; }
 .bench a[href="#guideSec"] { color: var(--accent); font-weight: 600; }
+/* Big calorie bar: eaten vs today's limit */
+.kcalsum { margin: 12px 0 4px; padding: 14px 16px 12px; border-radius: 16px; background: var(--accent-soft); display: grid; gap: 8px; }
+.kcalsum.over { background: var(--warn-soft); }
+.kbar-top { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+.kbar-top > div { display: grid; }
+.kbar-top .left { text-align: right; }
+.kbar-top .k { font-size: 13px; font-weight: 700; }
+.kbar-top .v { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; line-height: 1.15; }
+.kbar-top .v small { font-size: 13px; font-weight: 500; margin-left: 3px; }
+.kbar-top .left .v, .kbar-top .left .k { color: var(--accent); }
+.kcalsum.over .kbar-top .left .v, .kcalsum.over .kbar-top .left .k { color: var(--warn); }
+.kbar { position: relative; margin-top: 4px; }
+.kbar .track { position: relative; height: 24px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.kbar .eat { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 99px; transition: width .4s; }
+.kbar .ovr { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--warn) 0 8px, color-mix(in srgb, var(--warn) 70%, var(--surface)) 8px 16px); }
+.kbar .tick { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--tc); box-shadow: 0 0 0 1.5px var(--surface); }
+.kbar-pins { position: relative; height: calc(var(--lv, 1) * 20px); }
+.kbar-pins span { position: absolute; top: calc(var(--l) * 20px); transform: translateX(-50%); font-size: 15px; line-height: 20px; }
+.kbar-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.kbar-legend li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.kbar-legend b { font-family: var(--font-num); font-size: 15px; color: var(--tc); }
+.kbar-legend .nm { font-weight: 700; color: var(--tc); }
+.kbar-legend .why { flex-basis: 100%; padding-left: 1.75em; font-size: 12px; line-height: 1.4; }
+.kbar-legend li + li { margin-top: 4px; }
+.kcalsum .hint { margin: 2px 0 0; font-size: 13px; }
+.kcalsum .hint a { color: var(--accent); font-weight: 700; }
+@media (max-width: 400px) { .kbar-top .v { font-size: 24px; } .kcalsum { padding-inline: 12px; } }
 .daysum { margin: 14px 0 0; font-size: 14px; font-weight: 700; color: var(--accent); }
 /* Menu: a solid green bar on wide screens, an app-style bottom tab bar on phones. */
 .topnav { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 16px; background: var(--accent); box-shadow: 0 -10px 0 6px var(--bg), 0 6px 18px rgba(20,60,35,.22); }
@@ -467,6 +494,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       <div class="res-head">
         <h2 id="logTitle">今天吃了什麼</h2>
       </div>
+      <div class="kcalsum" id="kcalSum" aria-live="polite"></div>
       <div class="btn3 small">
         <button id="exportBtn">💾 備份</button>
         <label class="btnlike" for="importFile">📂 還原</label>
@@ -986,6 +1014,39 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     $("logTitle").textContent = isToday ? "今天吃了什麼" : `${dateLabel(viewDate)} 吃了什麼`;
     $("logDate").value = viewDate; $("logDate").max = tk;
     $("nextDay").disabled = isToday; $("toToday").hidden = isToday;
+    {
+      const tg = targets(), lim = tg.kcal, ate = totals(list).kcal, rest = lim - ate, over = rest < 0;
+      const n = (v) => r0(Math.abs(v)).toLocaleString();
+      const max = Math.max(lim, tg.tdee, tg.bmr, ate) * 1.08 || 1, pos = (v) => (v / max) * 100;
+      const diff = r0(tg.tdee - lim);
+      const marks = [
+        { k: "lim", e: "🎯", c: "var(--ink)", v: lim, name: isToday ? "今天上限" : "每日上限",
+          why: diff > 0 ? `比每天消耗少 ${diff.toLocaleString()}，用來減脂` : diff < 0 ? `比每天消耗多 ${(-diff).toLocaleString()}，用來增重` : "跟每天消耗一樣，維持體重" },
+        { k: "tdee", e: "🔥", c: "var(--fat)", v: tg.tdee, name: "每天消耗", why: "基礎代謝加上活動量" },
+        { k: "bmr", e: "🛌", c: "var(--protein)", v: tg.bmr, name: "基礎代謝", why: "躺著不動也會用掉的熱量" }
+      ];
+      // Stack the emoji pins into rows when two markers sit close together.
+      const rows = [];
+      [...marks].sort((x, y) => x.v - y.v).forEach((m) => {
+        let l = 0; while (rows[l] != null && pos(m.v) - rows[l] < 9) l++;
+        rows[l] = pos(m.v); m.l = l;
+      });
+      $("kcalSum").className = "kcalsum" + (over ? " over" : "");
+      $("kcalSum").innerHTML = `
+        <div class="kbar-top">
+          <div><span class="k">${isToday ? "今天已吃" : "這天吃了"}</span><span class="v">${n(ate)}<small>kcal</small></span></div>
+          <div class="left"><span class="k">${over ? "超過上限" : isToday ? "還可以吃" : "離上限還差"}</span><span class="v">${n(rest)}<small>kcal</small></span></div>
+        </div>
+        <div class="kbar" role="img" aria-label="${isToday ? "今天" : "這天"}吃了 ${n(ate)} kcal；上限 ${n(lim)}、每天消耗 ${n(tg.tdee)}、基礎代謝 ${n(tg.bmr)} kcal">
+          <div class="track"><div class="eat" style="width:${pos(Math.min(ate, lim))}%"></div>${over ? `<div class="ovr" style="left:${pos(lim)}%;width:${pos(ate - lim)}%"></div>` : ""}</div>
+          ${marks.map((m) => `<i class="tick" style="left:${pos(m.v)}%;--tc:${m.c}"></i>`).join("")}
+        </div>
+        <div class="kbar-pins" style="--lv:${rows.length}">${marks.map((m) => `<span style="left:${pos(m.v)}%;--l:${m.l}">${m.e}</span>`).join("")}</div>
+        <ul class="kbar-legend">${marks.map((m) => `<li style="--tc:${m.c}">${m.e} <span class="nm">${m.name}</span> <b>${n(m.v)}</b> kcal<span class="why">${m.why}</span></li>`).join("")}</ul>
+        <p class="hint">${over
+          ? `超過 ${n(rest)} kcal。偶爾一天沒關係，看「統計」的一週平均更準。`
+          : `這些數字是照<a href="#goalSec">每日所需</a>算的，填好身高、體重和活動量會更準。`}</p>`;
+    }
     $("daySum").textContent = isToday ? `📅 今天 ${dateLabel(tk)}的合計，只算今天吃的，每天半夜 12 點重新計算` : `📅 ${dateLabel(viewDate)}這一天的合計`;
     $("dayBars").innerHTML = barsHTML(totals(list), targets());
     const num = (v) => r1(v);
