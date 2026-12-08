@@ -184,11 +184,14 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .kbar-top .v small { font-size: 13px; font-weight: 500; margin-left: 3px; }
 .kbar-top .left .v, .kbar-top .left .k { color: var(--accent); }
 .kcalsum.over .kbar-top .left .v, .kcalsum.over .kbar-top .left .k { color: var(--warn); }
-.kbar { position: relative; height: 28px; margin-top: 4px; border-radius: 99px; background: var(--surface); box-shadow: inset 0 1px 3px rgba(0,0,0,.08); overflow: hidden; }
-.kbar .eat { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 75%, var(--surface)), var(--accent)); transition: width .4s; }
-.kcalsum.over .kbar .eat { background: linear-gradient(90deg, var(--accent) 0, var(--accent) var(--lim), var(--warn) var(--lim)); }
-.kbar .tick { position: absolute; top: 5px; bottom: 5px; width: 2px; margin-left: -1px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
-.kbar .tick.lim { top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.kbar { position: relative; height: 38px; margin-top: 2px; border: 4px solid var(--accent); border-radius: 99px; background: var(--surface); overflow: hidden; }
+.kcalsum.over .kbar { border-color: var(--warn); }
+.kbar-title { font-size: 19px; font-weight: 800; color: var(--accent); margin: 6px 0 0; }
+.kcalsum.over .kbar-title { color: var(--warn); }
+.kbar .eat { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 55%, var(--surface)); transition: width .4s; }
+.kcalsum.over .kbar .eat { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, var(--surface)) 0 var(--lim), color-mix(in srgb, var(--warn) 60%, var(--surface)) var(--lim)); }
+.kbar .tick { position: absolute; top: 0; bottom: 0; width: 0; margin-left: -1px; border-left: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent); }
+.kbar .tick.lim { margin-left: -1.5px; border-left: 3px solid var(--ink); }
 .kbar-marks { position: relative; height: calc(var(--lv, 1) * 20px); font-size: 12px; line-height: 20px; }
 .kbar-marks span { position: absolute; top: calc(var(--l) * 20px); white-space: nowrap; }
 .kbar-marks span.r { transform: translateX(-100%); }
@@ -1041,6 +1044,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
           <div><span class="k">${isToday ? "今天已吃" : "這天吃了"}</span><span class="v">${n(ate)}<small>kcal</small></span></div>
           <div class="left"><span class="k">${over ? "超過上限" : isToday ? "還可以吃" : "離上限還差"}</span><span class="v">${n(rest)}<small>kcal</small></span></div>
         </div>
+        <p class="kbar-title">${isToday ? "今天" : "這天"}吃到上限的 ${r0((ate / (lim || 1)) * 100)}%</p>
         <div class="kbar" role="img" style="--lim:${(lim / Math.max(ate, 1)) * 100}%" aria-label="${isToday ? "今天" : "這天"}吃了 ${n(ate)} kcal；上限 ${n(lim)}、每天消耗 ${n(tg.tdee)}、基礎代謝 ${n(tg.bmr)} kcal">
           <div class="eat" style="width:${pos(ate)}%"></div>
           ${marks.map((m) => `<i class="tick ${m.k}" style="left:${pos(m.v)}%"></i>`).join("")}
