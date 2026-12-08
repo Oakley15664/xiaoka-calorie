@@ -174,6 +174,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .to-top { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
 .to-top b { font-size: 18px; line-height: 1; }
 .bench a[href="#guideSec"] { color: var(--accent); font-weight: 600; }
+.daysum { margin: 14px 0 0; font-size: 14px; font-weight: 700; color: var(--accent); }
 /* Menu: a solid green bar on wide screens, an app-style bottom tab bar on phones. */
 .topnav { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 16px; background: var(--accent); box-shadow: 0 -10px 0 6px var(--bg), 0 6px 18px rgba(20,60,35,.22); }
 .topnav a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: var(--accent-ink); border-radius: 11px; padding: 9px 10px; font-size: 15px; font-weight: 700; white-space: nowrap; transition: background .15s, color .15s; }
@@ -350,7 +351,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 
   <nav class="topnav" aria-label="網站選單">
     <a href="#mealSec"><i>📸</i>記一餐</a>
-    <a href="#logSec"><i>🍱</i>吃了什麼</a>
+    <a href="#logSec"><i>🍱</i>今日紀錄</a>
     <a href="#statsPanel"><i>📊</i>統計</a>
     <a href="#goalSec"><i>⚖️</i>每日所需</a>
     <a href="#accountPanel" id="navSync" hidden><i>☁️</i>同步</a>
@@ -479,6 +480,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
         <button id="toToday" hidden>回到今天</button>
       </div>
       <span class="sync" id="backupNote"></span>
+      <p class="daysum" id="daySum"></p>
       <div class="bars" id="dayBars"></div>
       <ul class="log" id="log"></ul>
     </div>
@@ -518,7 +520,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     <div class="account">
       <div><strong>☁️ 雲端同步</strong><span class="tag" style="margin-left:6px">選用</span>
         <div class="notes" id="acctState">按下按鈕會跳到 Google 的登入畫面，密碼是在 Google 那邊輸入，這個網站拿不到。登入後紀錄會存到雲端，換手機也不會不見。</div>
-        <div class="notes" style="margin-top:4px">📱 同步的紀錄會顯示在「吃了什麼」和「統計」。在其他手機或電腦用同一個 Google 帳號登入，即可看到相同的紀錄。</div>
+        <div class="notes" style="margin-top:4px">📱 同步的紀錄會顯示在「今日紀錄」和「統計」。在其他手機或電腦用同一個 Google 帳號登入，即可看到相同的紀錄。</div>
         <div class="notes" style="margin-top:4px">🔒 小提醒：登入後，紀錄會存在網站管理者的雲端資料庫，<strong>其他使用者看不到，但管理者看得到</strong>。不登入也可以使用，紀錄會只存在這支手機上。</div></div>
       <div class="row" style="gap:8px">
         <button class="primary" id="googleBtn">用 Google 帳號登入</button>
@@ -984,6 +986,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     $("logTitle").textContent = isToday ? "今天吃了什麼" : `${dateLabel(viewDate)} 吃了什麼`;
     $("logDate").value = viewDate; $("logDate").max = tk;
     $("nextDay").disabled = isToday; $("toToday").hidden = isToday;
+    $("daySum").textContent = isToday ? `📅 今天 ${dateLabel(tk)}的合計，只算今天吃的，每天半夜 12 點重新計算` : `📅 ${dateLabel(viewDate)}這一天的合計`;
     $("dayBars").innerHTML = barsHTML(totals(list), targets());
     const num = (v) => r1(v);
     $("log").innerHTML = list.length
