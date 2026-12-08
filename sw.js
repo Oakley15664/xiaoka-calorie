@@ -1,5 +1,5 @@
 // Network first so updates show up right away; cached copy keeps the app opening offline.
-const CACHE = "xiaoka-v1";
+const CACHE = "xiaoka-v2";
 const ASSETS = ["/", "/manifest.webmanifest", "/icon-192.png", "/apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

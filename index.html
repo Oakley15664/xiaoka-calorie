@@ -7,24 +7,28 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#2f7a4c">
+<meta name="theme-color" content="#2f2a26">
+<script>try{var c=localStorage.getItem("color");document.documentElement.dataset.color=/^(mint|tea|xiaoka)$/.test(c)?c:"xiaoka";}catch(e){document.documentElement.dataset.color="xiaoka";}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小卡路里">
 <meta name="description" content="拍照算熱量：用你自己的 AI（Claude 或 ChatGPT）分析餐點，紀錄每天吃了什麼。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 /* Layout: two-pane workbench — photo on the left, nutrition label on the right; daily targets and today's log below. */
 :root {
-  --bg: #f4f7f2;
+  --bg: #f0f8f6;
   --surface: #ffffff;
-  --ink: #1c2a21;
-  --muted: #1c2a21;
-  --line: #dce4d8;
-  --accent: #2f7a4c;
+  --ink: #16302b;
+  --muted: #16302b;
+  --line: #d2e8e2;
+  --accent: #127e6c;
   --accent-ink: #ffffff;
-  --accent-soft: #e3efe5;
+  --accent-soft: #daf2ec;
+  --fill: color-mix(in srgb, var(--accent) 55%, var(--surface));
+  --hi: var(--accent);
+  --bar: var(--accent);
   --protein: #b83a62;
   --carbs: #c98a12;
   --fat: #3574ad;
@@ -32,22 +36,22 @@
   --warn-soft: #fbeee4;
   --mascot: #ffe3a3;
   --cheek: #f19ab0;
-  --font-display: "LXGW WenKai TC", "Kaiti TC", "STKaiti", serif;
+  --font-display: "Huninn", "LXGW WenKai TC", "Kaiti TC", "STKaiti", serif;
   --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121914; --surface: #1a231d; --ink: #e6ede7; --muted: #e6ede7; --line: #2c3a30;
-    --accent: #6cc28d; --accent-ink: #0f1a13; --accent-soft: #20352a;
+    --bg: #0f1917; --surface: #16231f; --ink: #e4f2ef; --muted: #e4f2ef; --line: #27403a;
+    --accent: #5fd3bc; --accent-ink: #0b1a17; --accent-soft: #173a33;
     --protein: #e47a9c; --carbs: #e5b347; --fat: #72aee3; --warn: #ef9a62; --warn-soft: #3a2619;
     --mascot: #f2cf7e; --cheek: #e98aa2;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121914; --surface: #1a231d; --ink: #e6ede7; --muted: #e6ede7; --line: #2c3a30;
-  --accent: #6cc28d; --accent-ink: #0f1a13; --accent-soft: #20352a;
+  --bg: #0f1917; --surface: #16231f; --ink: #e4f2ef; --muted: #e4f2ef; --line: #27403a;
+  --accent: #5fd3bc; --accent-ink: #0b1a17; --accent-soft: #173a33;
   --protein: #e47a9c; --carbs: #e5b347; --fat: #72aee3; --warn: #ef9a62; --warn-soft: #3a2619;
   --mascot: #f2cf7e; --cheek: #e98aa2;
   color-scheme: dark;
@@ -74,7 +78,7 @@ body {
 }
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; }
 h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 42px); line-height: 1.1; margin: 0; letter-spacing: .02em; text-wrap: balance; }
-h1 span { color: var(--accent); }
+h1 span { color: var(--hi); }
 .lede { margin: 6px 0 0; color: var(--muted); max-width: 40em; }
 h2 { font-family: var(--font-display); font-size: 22px; margin: 0; font-weight: 700; text-wrap: balance; }
 .label { font-size: 12px; letter-spacing: .08em; color: var(--muted); font-weight: 500; }
@@ -182,14 +186,14 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .kbar-top .k { font-size: 13px; font-weight: 700; }
 .kbar-top .v { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; line-height: 1.15; }
 .kbar-top .v small { font-size: 13px; font-weight: 500; margin-left: 3px; }
-.kbar-top .left .v, .kbar-top .left .k { color: var(--accent); }
+.kbar-top .left .v, .kbar-top .left .k { color: var(--hi); }
 .kcalsum.over .kbar-top .left .v, .kcalsum.over .kbar-top .left .k { color: var(--warn); }
 .kbar { position: relative; height: 38px; margin-top: 2px; border: 4px solid var(--accent); border-radius: 99px; background: var(--surface); overflow: hidden; }
 .kcalsum.over .kbar { border-color: var(--warn); }
-.kbar-title { font-size: 19px; font-weight: 800; color: var(--accent); margin: 6px 0 0; }
+.kbar-title { font-size: 19px; font-weight: 800; color: var(--hi); margin: 6px 0 0; }
 .kcalsum.over .kbar-title { color: var(--warn); }
-.kbar .eat { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 55%, var(--surface)); transition: width .4s; }
-.kcalsum.over .kbar .eat { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, var(--surface)) 0 var(--lim), color-mix(in srgb, var(--warn) 60%, var(--surface)) var(--lim)); }
+.kbar .eat { position: absolute; left: 0; top: 0; bottom: 0; background: var(--fill); transition: width .4s; }
+.kcalsum.over .kbar .eat { background: linear-gradient(90deg, var(--fill) 0 var(--lim), color-mix(in srgb, var(--warn) 60%, var(--surface)) var(--lim)); }
 .kbar .tick { position: absolute; top: 0; bottom: 0; width: 0; margin-left: -1px; border-left: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent); }
 .kbar .tick.lim { margin-left: -1.5px; border-left: 3px solid var(--ink); }
 .kbar-marks { position: relative; height: calc(var(--lv, 1) * 20px); font-size: 12px; line-height: 20px; }
@@ -202,9 +206,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .kcalsum .hint a { color: var(--accent); font-weight: 700; }
 @media (max-width: 720px) { .kcalsum { margin-inline: -12px; padding-inline: 12px; } }
 @media (max-width: 400px) { .kbar-top .v { font-size: 24px; } }
-.daysum { margin: 14px 0 0; font-size: 14px; font-weight: 700; color: var(--accent); }
+.daysum { margin: 14px 0 0; font-size: 14px; font-weight: 700; color: var(--hi); }
 /* Menu: a solid green bar on wide screens, an app-style bottom tab bar on phones. */
-.topnav { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 16px; background: var(--accent); box-shadow: 0 -10px 0 6px var(--bg), 0 6px 18px rgba(20,60,35,.22); }
+.topnav { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 16px; background: var(--accent); box-shadow: 0 -10px 0 6px var(--bg), 0 6px 18px rgba(15,70,60,.22); }
 .topnav a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: var(--accent-ink); border-radius: 11px; padding: 9px 10px; font-size: 15px; font-weight: 700; white-space: nowrap; transition: background .15s, color .15s; }
 .topnav a:hover { background: color-mix(in srgb, var(--accent-ink) 16%, transparent); }
 .topnav a.on { background: var(--accent-ink); color: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
@@ -361,9 +365,61 @@ footer a { color: var(--accent); }
 details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 .sync { font-size: 12px; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) { .fill, .split i { transition: width .5s ease; } }
+
+/* Soft & cute (not childish): rounder cards, gentle shadows, a faint paw pattern, springy taps. */
+body { background-color: var(--bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23000' fill-opacity='.035'%3E%3Cellipse cx='30' cy='34' rx='7' ry='6'/%3E%3Ccircle cx='21' cy='24' r='3'/%3E%3Ccircle cx='27' cy='19' r='3'/%3E%3Ccircle cx='34' cy='19' r='3'/%3E%3Ccircle cx='40' cy='24' r='3'/%3E%3Cellipse cx='88' cy='94' rx='7' ry='6'/%3E%3Ccircle cx='79' cy='84' r='3'/%3E%3Ccircle cx='85' cy='79' r='3'/%3E%3Ccircle cx='92' cy='79' r='3'/%3E%3Ccircle cx='98' cy='84' r='3'/%3E%3C/g%3E%3C/svg%3E"); }
+.panel { border-radius: 24px; border-color: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 9%, transparent), 0 1px 2px rgba(0,0,0,.04); }
+.say { border-radius: 18px; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 8%, transparent); }
+h1, h2, .kbar-title, .topnav a { font-family: var(--font-display); letter-spacing: .02em; }
+h2 { font-weight: 400; }
+h2::after { content: ""; display: inline-block; width: .62em; height: .62em; margin-left: .35em; vertical-align: .3em; background: var(--accent); opacity: .5; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16' rx='5.5' ry='4.6'/%3E%3Ccircle cx='5' cy='9.5' r='2.3'/%3E%3Ccircle cx='9.3' cy='5.6' r='2.3'/%3E%3Ccircle cx='14.7' cy='5.6' r='2.3'/%3E%3Ccircle cx='19' cy='9.5' r='2.3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16' rx='5.5' ry='4.6'/%3E%3Ccircle cx='5' cy='9.5' r='2.3'/%3E%3Ccircle cx='9.3' cy='5.6' r='2.3'/%3E%3Ccircle cx='14.7' cy='5.6' r='2.3'/%3E%3Ccircle cx='19' cy='9.5' r='2.3'/%3E%3C/svg%3E") center / contain no-repeat; }
+.mascot { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent); }
+button, .btnlike { transition: transform .12s ease, box-shadow .12s ease, background .15s; }
+button:active:not(:disabled), .btnlike:active { transform: scale(.96); }
+button.primary { box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent); }
+@media (hover: hover) { button:hover:not(:disabled) { transform: translateY(-1px); } }
+textarea, input, select { border-radius: 14px !important; }
+.kcalsum { border-radius: 22px; }
+.kbar .eat::after { content: ""; position: absolute; right: 6px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%) rotate(90deg); background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16' rx='5.5' ry='4.6'/%3E%3Ccircle cx='5' cy='9.5' r='2.3'/%3E%3Ccircle cx='9.3' cy='5.6' r='2.3'/%3E%3Ccircle cx='14.7' cy='5.6' r='2.3'/%3E%3Ccircle cx='19' cy='9.5' r='2.3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16' rx='5.5' ry='4.6'/%3E%3Ccircle cx='5' cy='9.5' r='2.3'/%3E%3Ccircle cx='9.3' cy='5.6' r='2.3'/%3E%3Ccircle cx='14.7' cy='5.6' r='2.3'/%3E%3Ccircle cx='19' cy='9.5' r='2.3'/%3E%3C/svg%3E") center / contain no-repeat; }
+.kcalsum.over .kbar .eat::after { background: var(--warn); }
+.kbar .eat[style*="width:0%"]::after { display: none; }
+.topnav { border-radius: 22px; }
+@media (max-width: 720px) { .topnav { border-radius: 22px 22px 0 0; } .topnav a { border-radius: 16px; } }
+@media (prefers-reduced-motion: reduce) { button, .btnlike { transition: none; } }
+
+/* First-visit health notice */
+.consent { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--ink) 45%, transparent); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.consent-card { width: min(440px, 100%); background: var(--surface); border-radius: 24px; padding: 22px; display: grid; gap: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.2); animation: pop .25s ease-out; }
+.consent-card h2 { font-size: 20px; }
+.consent-check { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-soft); border-radius: 16px; padding: 14px; font-size: 15px; line-height: 1.7; cursor: pointer; }
+.consent-check input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.consent-card button { width: 100%; min-height: 48px; font-size: 16px; }
+@keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .consent-card { animation: none; } }
+
+/* Theme colours the user can pick (default 小卡色). Mint is the base :root above. */
+:root[data-color="tea"] { --bg: #fbf5ee; --ink: #3b2a20; --muted: #3b2a20; --line: #ecdccb; --accent: #9a5b2e; --accent-soft: #f6e8d9; --warn: #c2362f; --warn-soft: #fde6e3; }
+:root[data-color="xiaoka"] { --bg: #faf6ef; --surface: #fffdf9; --ink: #26221f; --muted: #26221f; --line: #e7ddcf; --accent: #2f2a26; --accent-soft: #f2e6d3; --warn: #c2362f; --warn-soft: #fde6e3; --fill: #dcae78; --hi: #9a6433; --bar: #c89058; }
+@media (prefers-color-scheme: dark) {
+  :root[data-color="tea"]:not([data-theme="light"]) { --bg: #1a1410; --surface: #241b15; --ink: #f3e8dc; --muted: #f3e8dc; --line: #3d2f25; --accent: #e0a46e; --accent-ink: #1a120c; --accent-soft: #3a2a1d; --warn: #ff8a7a; --warn-soft: #3d1f1b; }
+  :root[data-color="xiaoka"]:not([data-theme="light"]) { --bg: #141312; --surface: #1e1c1a; --ink: #f2ede6; --muted: #f2ede6; --line: #37322d; --accent: #f2ede6; --accent-ink: #1a1816; --accent-soft: #2e2720; --warn: #ff8a7a; --warn-soft: #3d1f1b; --fill: #b9864f; --hi: #e5b47c; --bar: #d29a5f; }
+}
+.colorpick { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.colorpick button { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--line); background: var(--sw); }
+.colorpick button[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--ink); }
+.colorpick button[data-c="mint"] { --sw: linear-gradient(135deg, #127e6c 50%, #daf2ec 50%); }
+.colorpick button[data-c="tea"] { --sw: linear-gradient(135deg, #9a5b2e 50%, #f6e8d9 50%); }
+.colorpick button[data-c="xiaoka"] { --sw: linear-gradient(135deg, #2f2a26 50%, #dcae78 50%); }
 </style>
 </head>
 <body>
+<div class="consent" id="consent" hidden role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+  <div class="consent-card">
+    <h2 id="consentTitle">使用前，小卡想先說一下</h2>
+    <label class="consent-check"><input type="checkbox" id="consentBox"><span>小卡路里提供健康與飲食的輔助參考，不能取代醫師、營養師或其他專業醫療建議。食物辨識與熱量估算僅供參考。</span></label>
+    <button class="primary" id="consentOk" disabled>我了解</button>
+  </div>
+</div>
 
 <div class="wrap">
   <header>
@@ -375,6 +431,11 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       </div>
     </div>
     <p class="say" id="mascotSay">汪！我是邊境牧羊犬小卡，今天吃了什麼，拍給我看看吧。</p>
+    <div class="colorpick" role="group" aria-label="網站顏色">顏色
+      <button data-c="xiaoka" aria-label="小卡色" title="小卡色"></button>
+      <button data-c="tea" aria-label="奶茶色" title="奶茶色"></button>
+      <button data-c="mint" aria-label="薄荷綠" title="薄荷綠"></button>
+    </div>
   </header>
 
   <nav class="topnav" aria-label="網站選單">
@@ -617,6 +678,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
         <li><strong>按「一鍵貼上並記錄」沒反應？</strong>有些瀏覽器不讓網頁讀剪貼簿，點「改用手動貼上」，在框裡長按選「貼上」就好。</li>
         <li><strong>說「讀不到結果」？</strong>要複製到 AI 的整段回答（含 <code>{</code> 和 <code>}</code>）。如果 AI 回了一般文字，跟它說「只回 JSON」再複製一次。</li>
         <li><strong>怎麼看之前的紀錄？</strong>在「今天吃了什麼」按「‹ 前一天」或點日期選一天；也可以在「每週／每月統計」點長條圖或每日明細的日期，就會跳到那天的紀錄，可以修改或刪除。</li>
+        <li><strong>數字準嗎？</strong>小卡路里提供健康與飲食的輔助參考，不能取代醫師、營養師或其他專業醫療建議。食物辨識與熱量估算僅供參考；有疾病、懷孕或特殊飲食需求，請先問專業人員。</li>
         <li><strong>紀錄存在哪？</strong>沒登入時只存在你這支手機的瀏覽器裡。用 Google 帳號登入「雲端同步」後會存到網站管理者的雲端資料庫：其他使用者看不到你的紀錄，但<strong>網站管理者看得到</strong>。換手機登入同一個帳號，紀錄就會回來。不登入也可以使用，紀錄會只存在這支手機上。清除瀏覽器資料或換手機前，請先按「今天吃了什麼」旁邊的「備份」，到新手機按「還原」。</li>
         <li><strong>要付錢嗎？</strong>網站免費。各家 AI 的免費版每天能傳的訊息和照片有上限，用完可以換另一個 AI 用，或等一段時間再用。</li>
         <li><strong>準嗎？</strong>照片估算誤差大約 20–30%，拍營養標示最準。</li>
@@ -628,6 +690,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 
   <footer>
     <span>熱量與營養素是根據照片做的估算，份量、油量和醬料都會影響結果，誤差可能在 20–30% 左右；拍營養標示會準很多。僅供參考，不能取代營養師或醫師的建議。</span>
+    <span>⚕️ 小卡路里提供健康與飲食的輔助參考，不能取代醫師、營養師或其他專業醫療建議。食物辨識與熱量估算僅供參考。</span>
   </footer>
 </div>
 
@@ -701,11 +764,11 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 
   function barsHTML(sum, t) {
     const rows = [
-      ["熱量", sum.kcal, t.kcal, "kcal", "var(--accent)"],
+      ["熱量", sum.kcal, t.kcal, "kcal", "var(--bar)"],
       ["蛋白質", sum.protein_g, t.protein, "g", "var(--protein)"],
       ["碳水", sum.carbs_g, t.carbs, "g", "var(--carbs)"],
       ["脂肪", sum.fat_g, t.fat, "g", "var(--fat)"],
-      ["纖維", sum.fiber_g, t.fiber, "g", "var(--accent)"],
+      ["纖維", sum.fiber_g, t.fiber, "g", "var(--bar)"],
       ["鈉", sum.sodium_mg, t.sodium, "mg", "var(--muted)"]
     ];
     return rows.map(([k, v, max, u, c]) => {
@@ -827,7 +890,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   let profTimer = null;
   function saveProfileCloud() {
     clearTimeout(profTimer);
-    profTimer = setTimeout(() => enqueue("profile", "main", Object.fromEntries(profileIds.map((k) => [k, $(k).value]))), 1500);
+    profTimer = setTimeout(() => enqueue("profile", "main", { ...Object.fromEntries(profileIds.map((k) => [k, $(k).value])), color: getColor() }), 1500);
   }
   async function flush() {
     if (!sync.user || sync.busy || !sync.queue.length) return;
@@ -874,7 +937,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     bodies = merge("body", bodies, "date").filter((b) => b.date); store.set("body-v2", bodies);
     favs = merge("favs", favs, "id").sort((a, b) => (b.at || 0) - (a.at || 0)); store.set("favs-v1", favs); renderFavs();
     const prof = rows.find((r) => r.coll === "profile");
-    if (prof && !pend.has("profile/main")) { profileIds.forEach((k) => { if (prof.data[k] != null && prof.data[k] !== "") $(k).value = prof.data[k]; }); store.set("profile", prof.data); }
+    if (prof && !pend.has("profile/main")) { profileIds.forEach((k) => { if (prof.data[k] != null && prof.data[k] !== "") $(k).value = prof.data[k]; }); store.set("profile", prof.data); if (prof.data.color) setColor(prof.data.color, false); }
     renderTargets(); renderAll();
   }
   async function onSignedIn(user) {
@@ -1183,7 +1246,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       s += `<rect class="hit" data-i="${i}" x="${pl + bw * i}" y="${pt}" width="${bw}" height="${H - pt - pb}"/>`;
       if (r.n) {
         const h = Math.max(2, (H - pt - pb) - (y(r.kcal) - pt)), x = cx - barW / 2, yy = y(r.kcal), rr = Math.min(4, barW / 2, h);
-        s += `<path pointer-events="none" fill="${r.kcal > t.kcal + 50 ? "var(--warn)" : "var(--accent)"}" d="M${x},${yy + h} V${yy + rr} Q${x},${yy} ${x + rr},${yy} H${x + barW - rr} Q${x + barW},${yy} ${x + barW},${yy + rr} V${yy + h} Z"/>`;
+        s += `<path pointer-events="none" fill="${r.kcal > t.kcal + 50 ? "var(--warn)" : "var(--bar)"}" d="M${x},${yy + h} V${yy + rr} Q${x},${yy} ${x + rr},${yy} H${x + barW - rr} Q${x + barW},${yy} ${x + barW},${yy + rr} V${yy + h} Z"/>`;
       }
       const showLabel = n <= 7 || i === 0 || (i + 1) % 5 === 0 || r.k === tk;
       if (showLabel) s += `<text x="${cx}" y="${H - 6}" text-anchor="middle"${r.k === tk ? ' style="fill:var(--ink);font-weight:600"' : ""}>${n <= 7 ? WD[r.d.getDay()] : r.d.getDate()}</text>`;
@@ -1497,6 +1560,28 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     }
   }
 
+  // Theme colour picker (remembered; synced with the profile when logged in).
+  const THEME_META = { mint: "#127e6c", tea: "#9a5b2e", xiaoka: "#2f2a26" };
+  const getColor = () => document.documentElement.dataset.color || "xiaoka";
+  function setColor(c, save) {
+    if (!THEME_META[c]) return;
+    document.documentElement.dataset.color = c;
+    try { localStorage.setItem("color", c); } catch {}
+    document.querySelector('meta[name="theme-color"]').content = THEME_META[c];
+    document.querySelectorAll(".colorpick button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === c)));
+    if (save) { saveProfileCloud(); renderAll(); }
+  }
+  document.querySelectorAll(".colorpick button").forEach((b) => b.addEventListener("click", () => setColor(b.dataset.c, true)));
+  setColor(getColor(), false);
+  // First visit: health notice that must be acknowledged once.
+  (() => {
+    const KEY = "consent-v1";
+    if (localStorage.getItem(KEY)) return;
+    const box = $("consentBox"), ok = $("consentOk");
+    $("consent").hidden = false; document.body.style.overflow = "hidden";
+    box.onchange = () => { ok.disabled = !box.checked; };
+    ok.onclick = () => { try { localStorage.setItem(KEY, new Date().toISOString()); } catch {} $("consent").hidden = true; document.body.style.overflow = ""; };
+  })();
   renderFavs();
   renderTargets();
   setKind("meal");
