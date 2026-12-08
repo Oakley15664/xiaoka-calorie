@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小卡路里</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2f7a4c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小卡路里">
 <meta name="description" content="拍照算熱量：用你自己的 Claude 分析餐點，紀錄每天吃了什麼。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -131,6 +138,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .guide h3 { font-size: 16px; margin: 18px 0 6px; }
 .guide ol { margin: 6px 0; padding-left: 22px; display: grid; gap: 6px; }
 .guide .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
+.onetap { width: 100%; font-size: 17px; padding: 14px 18px; margin-top: 6px; }
 .guide code { background: var(--bg); border-radius: 6px; padding: 1px 6px; }
 .status { font-size: 14px; color: var(--muted); min-height: 1.6em; }
 .status.err { color: var(--warn); }
@@ -266,22 +274,30 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       <ol>
         <li>在 Claude 打開「小卡路里」專案，開一個新對話。</li>
         <li>拍照或選照片送出（餐點、營養標示、菜單截圖都可以）。想補充就打一句，例如「飯只吃一半」「這是營養標示，我吃了半包」。不想拍照也可以直接打字「雞腿便當＋無糖綠茶」。</li>
-        <li>長按 Claude 的回答，選「複製」，回到這個網站，貼在下面「記一餐」的第 3 步，按「送出」。</li>
-        <li>看一下結果沒問題，按「加入今天的紀錄」。常吃的東西可以按「存成常吃」，下次點一下就好。</li>
+        <li>長按 Claude 的回答，選「複製」（或按回答下方的複製圖示），回到這個網站，按「<strong>📋 一鍵貼上並記錄</strong>」，就記好了。</li>
+        <li>常吃的東西可以在結果下方按「存成常吃」，下次點一下就好。</li>
       </ol>
-      <p class="notes">體重機 App 的截圖也可以丟進同一個專案，回答貼到第 3 步，網站會自動填進體重、體脂。</p>
+      <p class="notes">體重機 App 的截圖也可以丟進同一個專案，一樣複製回答按「一鍵貼上並記錄」，網站會自動填進體重、體脂。</p>
+
+      <h3>把小卡路里加到手機主畫面<span class="tag">像 App 一樣一點就開</span></h3>
+      <ul class="rules">
+        <li><strong>iPhone：</strong>用 Safari 打開這個網站 → 按下方的「分享」按鈕（方框加向上箭頭）→ 往下滑選「加入主畫面」→ 按「加入」。</li>
+        <li><strong>Android：</strong>用 Chrome 打開這個網站 → 按右上角「⋮」→ 選「加到主畫面」或「安裝應用程式」→ 按「安裝」。</li>
+        <li><strong>注意：</strong>iPhone 主畫面版的紀錄和 Safari 裡的是分開存的，請固定從主畫面的圖示打開。如果之前已經在 Safari 記過，先在 Safari 按「備份」，再到主畫面版按「還原」。</li>
+      </ul>
 
       <h3>方法二：每次複製提示詞</h3>
       <ol>
         <li>在下面「記一餐」選「餐點照片」「營養標示」或「打字」。</li>
         <li>按「複製提示詞」，再按「打開 Claude」。</li>
         <li>在 Claude 貼上提示詞，附上照片送出。</li>
-        <li>把回答整段複製，貼回第 3 步，按「送出」。</li>
+        <li>複製 Claude 的回答，回來按「一鍵貼上並記錄」。</li>
       </ol>
 
       <h3>常見問題</h3>
       <ul class="rules">
-        <li><strong>貼回來說「讀不到結果」？</strong>要複製到 Claude 整段回答（含 <code>{</code> 和 <code>}</code>）。如果 Claude 回了一般文字，跟它說「只回 JSON」再複製一次。</li>
+        <li><strong>按「一鍵貼上並記錄」沒反應？</strong>有些瀏覽器不讓網頁讀剪貼簿，點「改用手動貼上」，在框裡長按選「貼上」就好。</li>
+        <li><strong>說「讀不到結果」？</strong>要複製到 Claude 整段回答（含 <code>{</code> 和 <code>}</code>）。如果 Claude 回了一般文字，跟它說「只回 JSON」再複製一次。</li>
         <li><strong>紀錄存在哪？</strong>只存在你這支手機的瀏覽器裡，不會上傳，別人看不到。清除瀏覽器資料或換手機前，請先按「今天吃了什麼」旁邊的「備份」，到新手機按「還原」。</li>
         <li><strong>要付錢嗎？</strong>網站免費。Claude 免費版每天能傳的訊息有上限，用完要等一段時間才能再用。</li>
         <li><strong>準嗎？</strong>照片估算誤差大約 20–30%，拍營養標示最準。</li>
@@ -307,16 +323,20 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
         <label for="note">補充說明（選填，可以讓估算更準）</label>
         <input type="text" id="note" placeholder="例：飯只吃一半、無糖綠茶、這包吐司我吃了半份">
       </div>
-      <p class="notes">已經照教學建好 Claude 專案？直接在專案裡傳照片，把回答貼到第 3 步就好。</p>
+      <p class="notes">已經照教學建好 Claude 專案？直接在專案裡傳照片，複製回答後按第 3 步的「一鍵貼上並記錄」就好。</p>
       <ol class="steps">
         <li><div><strong>複製提示詞</strong>
           <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">打開 Claude</a></div>
           <details><summary class="notes" id="peekSum">複製不了？點這裡長按全選提示詞</summary><div class="prompt-peek" id="promptPeek"></div></details></div></li>
         <li><div><strong id="step2">在 Claude 貼上提示詞，附上照片後送出</strong>
           <p class="notes" id="step2note">用 Claude App 或 claude.ai 都可以，照片直接在 Claude 裡拍或選。</p></div></li>
-        <li><div><strong>把 Claude 的回答整段複製，貼回這裡</strong>
-          <textarea id="answer" placeholder="貼上 Claude 的回答（一段以 { 開頭的文字，前後多貼了別的字也沒關係）"></textarea>
-          <div class="row"><button class="primary" id="go">送出</button><button id="pasteBtn">從剪貼簿貼上</button></div></div></li>
+        <li><div><strong>在 Claude 複製回答，回來按這顆</strong>
+          <button class="primary onetap" id="oneTap">📋 一鍵貼上並記錄</button>
+          <p class="notes">會自動讀取剪貼簿、算好熱量並加入今天的紀錄。手機問要不要允許「貼上」時，請按允許。</p>
+          <details id="manualWrap"><summary class="notes">按了沒反應？改用手動貼上</summary>
+            <textarea id="answer" placeholder="長按這裡選「貼上」，貼上 Claude 的回答（前後多貼了別的字也沒關係）"></textarea>
+            <div class="row"><button class="primary" id="go">送出並記錄</button></div>
+          </details></div></li>
       </ol>
       <label class="check"><input type="checkbox" id="wantTips"> 請 Claude 附上飲食建議</label>
       <div class="status" id="status" role="status"></div>
@@ -956,12 +976,8 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   $("copyPrompt").onclick = async () => {
     if (kind === "text" && !$("textInput").value.trim()) { setStatus("請先輸入吃了什麼，例如「雞腿便當＋無糖綠茶」。", true); return; }
     refreshPrompt();
-    if (await copyText(buildPrompt())) setStatus(kind === "text" ? "已複製！到 Claude 貼上送出，再把回答貼回第 3 步。" : "已複製！到 Claude 貼上、附上照片送出，再把回答貼回第 3 步。");
+    if (await copyText(buildPrompt())) setStatus(kind === "text" ? "已複製！到 Claude 貼上送出，回來按「一鍵貼上並記錄」。" : "已複製！到 Claude 貼上、附上照片送出，回來按「一鍵貼上並記錄」。");
     else { $("promptPeek").closest("details").open = true; setStatus("這個瀏覽器不讓網頁複製，請長按下方的提示詞全選複製。", true); }
-  };
-  $("pasteBtn").onclick = async () => {
-    try { const t = await navigator.clipboard.readText(); if (t) { $("answer").value = t; setStatus("已貼上，按「送出」。"); return; } } catch {}
-    setStatus("無法自動讀取剪貼簿，請長按上面的框選「貼上」。", true);
   };
 
   // Pull the JSON object out of a chat reply (code fences, extra words around it are fine).
@@ -972,26 +988,44 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
   }
 
-  $("go").onclick = () => {
-    const raw = $("answer").value.trim();
-    if (!raw) { setStatus("請先把 Claude 的回答貼在上面的框裡。", true); return; }
+  // Parse a pasted Claude reply, show it, and add it to today's log in one go.
+  function handleAnswer(raw) {
+    raw = String(raw || "").trim();
+    if (!raw) { setStatus("剪貼簿是空的。請先在 Claude 長按回答，選「複製」。", true); return false; }
     const data = parseAnswer(raw);
     if (data && typeof data === "object" && !Array.isArray(data.items) && ("weight_kg" in data || "body_fat_pct" in data)) {
-      fillScan(data); $("answer").value = "";
+      fillScan(data);
       setStatus("這是體重機的數據，已經填到「我一天需要多少」那一區了。");
-      return;
+      return true;
     }
-    if (!data || typeof data !== "object") { setStatus("讀不到結果。請確認整段回答都有複製到（要包含 { 和 }），或請 Claude「只回 JSON」再試一次。", true); return; }
-    if (data.is_food === false) { setStatus("Claude 說這張照片裡看不到食物，換一張試試。", true); return; }
+    if (!data || typeof data !== "object") { setStatus("讀不到 Claude 的結果。請確認複製的是 Claude 的整段回答（要包含 { 和 }），或跟 Claude 說「只回 JSON」再複製一次。", true); return false; }
+    if (data.is_food === false) { setStatus("Claude 說這張照片裡看不到食物，換一張試試。", true); return false; }
     data.items = (Array.isArray(data.items) ? data.items : []).filter((it) => it && typeof it === "object");
-    if (!data.items.length) { setStatus("結果裡沒有食物項目，請再請 Claude 分析一次。", true); return; }
-    delete data.sample; delete data.logged; delete data.faved;
+    if (!data.items.length) { setStatus("結果裡沒有食物項目，請再請 Claude 分析一次。", true); return false; }
+    delete data.sample; delete data.faved;
     data.kind = ["meal", "label", "text"].includes(data.kind) ? data.kind : kind;
     if (data.kind !== "label") applyRef(data);
+    const sig = JSON.stringify(data.items);
+    if (sig === lastLogged) { current = current || data; renderResult(); setStatus("這筆剛剛已經記過了。要記新的一餐，請先在 Claude 複製新的回答。", true); return false; }
+    data.logged = true;
     current = data;
-    renderResult();
-    $("answer").value = "";
-    setStatus("完成！確認一下結果，再按「加入今天的紀錄」。數值為估算，僅供參考。");
+    addMeal({ date: today(), at: Date.now(), title: String(data.title || "一餐").slice(0, 60), kind: data.kind, ...totals(data.items) });
+    lastLogged = sig;
+    setStatus(`已記錄「${String(data.title || "一餐").slice(0, 30)}」${r0(totals(data.items).kcal)} kcal！記錯了可以在「今天吃了什麼」按刪除。`);
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+  let lastLogged = null;
+  $("go").onclick = () => { if (handleAnswer($("answer").value)) $("answer").value = ""; };
+  $("oneTap").onclick = async () => {
+    let t = null;
+    try { t = await navigator.clipboard.readText(); } catch {}
+    if (t == null) {
+      $("manualWrap").open = true; $("answer").focus();
+      setStatus("這個瀏覽器不讓網頁讀剪貼簿，請在下面的框長按選「貼上」，再按「送出並記錄」。", true);
+      return;
+    }
+    handleAnswer(t);
   };
 
   // ---------- Scale screenshot ----------
@@ -1038,6 +1072,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   renderFavs();
   renderTargets();
   setKind("meal");
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
   if (!store.get("seen-guide", false)) { $("guide").open = true; store.set("seen-guide", true); }
   syncNote(meals.length ? "紀錄存在這支手機的瀏覽器裡，記得偶爾按「備份」。" : "紀錄只存在這支手機的瀏覽器裡，不會上傳。");
   setStatus("選好上面的方式，照 1、2、3 步驟做就可以。");
