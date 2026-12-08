@@ -1164,13 +1164,26 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   ["note", "textInput"].forEach((id) => $(id).addEventListener("input", refreshPrompt));
   $("wantTips").addEventListener("change", refreshPrompt);
 
-  async function copyText(t) {
-    try { await navigator.clipboard.writeText(t); return true; } catch {}
+  // Synchronous copy: finishes inside the tap, before a link switches apps and the page loses focus (iPhone needs this).
+  function copySync(t) {
+    let ta;
     try {
-      const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", "");
-      ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta);
-      ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
-    } catch { return false; }
+      ta = document.createElement("textarea");
+      ta.value = t; ta.readOnly = false; ta.contentEditable = "true";
+      ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;";
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true });
+      const r = document.createRange(); r.selectNodeContents(ta);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      ta.setSelectionRange(0, t.length);
+      const ok = document.execCommand("copy");
+      sel.removeAllRanges();
+      return ok;
+    } catch { return false; } finally { ta?.remove(); }
+  }
+  async function copyText(t) {
+    if (copySync(t)) return true;
+    try { await navigator.clipboard.writeText(t); return true; } catch { return false; }
   }
   $("copyPrompt").onclick = async () => {
     if (kind === "text" && !$("textInput").value.trim()) { setStatus("請先輸入吃了什麼，例如「雞腿便當＋無糖綠茶」。", true); return; }
@@ -1184,9 +1197,12 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     $(id).addEventListener("click", (e) => {
       if (kind === "text" && !$("textInput").value.trim()) { e.preventDefault(); setStatus("請先輸入吃了什麼，例如「雞腿便當＋無糖綠茶」。", true); return; }
       refreshPrompt();
-      copyText(buildPrompt()).then((ok) => setStatus(ok
+      const p = buildPrompt();
+      let ok = copySync(p);
+      if (!ok && navigator.clipboard) { navigator.clipboard.writeText(p).catch(() => {}); ok = true; }
+      setStatus(ok
         ? `已複製提示詞！到 ${name} 在輸入框長按「貼上」${kind === "text" ? "" : "，再附上照片"}送出，回來按「一鍵貼上並記錄」。`
-        : `這個瀏覽器不讓網頁複製，請先按「複製不了？」那行，長按全選提示詞複製，再到 ${name} 貼上。`, !ok));
+        : `這個瀏覽器不讓網頁複製，請先按「複製不了？」那行，長按全選提示詞複製，再到 ${name} 貼上。`, !ok);
     });
   });
 
