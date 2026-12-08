@@ -392,7 +392,8 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       <ol class="steps">
         <li><div><strong>複製提示詞</strong>
           <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button></div>
-          <div class="row" style="gap:8px"><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn-link" id="openGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn-link" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
+          <div class="row" style="gap:8px"><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn-link" id="openGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn-link" id="openGemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
+          <p class="notes">按 Claude／ChatGPT／Gemini 會自動幫你複製提示詞，打開後在輸入框長按「貼上」就好。</p>
           <details><summary class="notes" id="peekSum">複製不了？點這裡長按全選提示詞</summary><div class="prompt-peek" id="promptPeek"></div></details></div></li>
         <li><div><strong id="step2">打開上面任一個 AI，貼上提示詞，附上照片後送出</strong>
           <p class="notes" id="step2note">用 App 或網頁都可以，照片直接在 AI 裡拍或選。</p></div></li>
@@ -1177,6 +1178,17 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     if (await copyText(buildPrompt())) setStatus(kind === "text" ? "已複製！到 AI 貼上送出，回來按「一鍵貼上並記錄」。" : "已複製！到 AI 貼上、附上照片送出，回來按「一鍵貼上並記錄」。");
     else { $("promptPeek").closest("details").open = true; setStatus("這個瀏覽器不讓網頁複製，請長按下方的提示詞全選複製。", true); }
   };
+
+  // AI buttons: always copy the prompt first (Gemini has no prefill link; apps may drop it too).
+  [["openClaude", "Claude"], ["openGPT", "ChatGPT"], ["openGemini", "Gemini"]].forEach(([id, name]) => {
+    $(id).addEventListener("click", (e) => {
+      if (kind === "text" && !$("textInput").value.trim()) { e.preventDefault(); setStatus("請先輸入吃了什麼，例如「雞腿便當＋無糖綠茶」。", true); return; }
+      refreshPrompt();
+      copyText(buildPrompt()).then((ok) => setStatus(ok
+        ? `已複製提示詞！到 ${name} 在輸入框長按「貼上」${kind === "text" ? "" : "，再附上照片"}送出，回來按「一鍵貼上並記錄」。`
+        : `這個瀏覽器不讓網頁複製，請先按「複製不了？」那行，長按全選提示詞複製，再到 ${name} 貼上。`, !ok));
+    });
+  });
 
   // Pull the JSON object out of a chat reply (code fences, extra words around it are fine).
   function parseAnswer(t) {
