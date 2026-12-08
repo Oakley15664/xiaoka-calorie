@@ -238,6 +238,18 @@ tfoot td { font-weight: 700; border-bottom: 0; }
 .log li .name { min-width: 0; }
 .log li .meta { font-size: 12px; color: var(--muted); }
 .log li button { padding: 4px 12px; font-size: 13px; }
+.log li .acts { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
+.log li .acts button, .log li .acts .num { white-space: nowrap; }
+.log li .acts button { padding: 4px 10px; }
+.daynav input { max-width: 10.5em; }
+.log li.editing { display: grid; gap: 8px; }
+.edit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.edit-grid label { display: grid; gap: 2px; font-size: 12px; }
+.log input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); min-width: 0; width: 100%; }
+.daynav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+.daynav button { padding: 6px 12px; font-size: 14px; }
+.daynav input { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.dt-go { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; }
 .empty { color: var(--muted); font-size: 14px; margin: 0; }
 footer { font-size: 12px; color: var(--muted); display: grid; gap: 6px; }
 footer a { color: var(--accent); }
@@ -399,6 +411,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       <ul class="rules">
         <li><strong>按「一鍵貼上並記錄」沒反應？</strong>有些瀏覽器不讓網頁讀剪貼簿，點「改用手動貼上」，在框裡長按選「貼上」就好。</li>
         <li><strong>說「讀不到結果」？</strong>要複製到 AI 的整段回答（含 <code>{</code> 和 <code>}</code>）。如果 AI 回了一般文字，跟它說「只回 JSON」再複製一次。</li>
+        <li><strong>怎麼看之前的紀錄？</strong>在「今天吃了什麼」按「‹ 前一天」或點日期選一天；也可以在「每週／每月統計」點長條圖或每日明細的日期，就會跳到那天的紀錄，可以修改或刪除。</li>
         <li><strong>紀錄存在哪？</strong>沒登入時只存在你這支手機的瀏覽器裡。用 Google 帳號登入「雲端同步」後會存到網站管理者的雲端資料庫：其他使用者看不到你的紀錄，但<strong>網站管理者看得到</strong>。換手機登入同一個帳號，紀錄就會回來。不想上傳就不要登入。清除瀏覽器資料或換手機前，請先按「今天吃了什麼」旁邊的「備份」，到新手機按「還原」。</li>
         <li><strong>要付錢嗎？</strong>網站免費。各家 AI 的免費版每天能傳的訊息和照片有上限，用完可以換另一個 AI 用，或等一段時間再用。</li>
         <li><strong>準嗎？</strong>照片估算誤差大約 20–30%，拍營養標示最準。</li>
@@ -479,13 +492,19 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 
     <div class="panel">
       <div class="res-head">
-        <h2>今天吃了什麼</h2>
+        <h2 id="logTitle">今天吃了什麼</h2>
         <div class="row" style="gap:8px">
           <button id="exportBtn">備份</button>
           <label class="scanbtn" for="importFile" style="padding:10px 18px;font-size:15px">還原</label>
           <input type="file" id="importFile" accept="application/json,.json" hidden>
-          <button id="clearLog">清空今天</button>
+          <button id="clearLog">清空這天</button>
         </div>
+      </div>
+      <div class="daynav" aria-label="切換日期看紀錄">
+        <button id="prevDay" aria-label="前一天">‹ 前一天</button>
+        <input type="date" id="logDate" aria-label="選日期">
+        <button id="nextDay" aria-label="後一天">後一天 ›</button>
+        <button id="toToday" hidden>回到今天</button>
       </div>
       <span class="sync" id="backupNote"></span>
       <div class="bars" id="dayBars"></div>
@@ -522,7 +541,6 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     <details><summary>看每日明細</summary><div class="table-scroll" id="dayTable"></div></details>
   </section>
 
-  <section class="panel" id="sampleResult" aria-label="範例結果"></section>
 
   <button class="to-top" id="toTop" hidden aria-label="回到最上面"><b>↑</b>回到最上面</button>
 
@@ -591,21 +609,6 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   profileIds.forEach((k) => $(k).addEventListener("input", renderTargets));
 
   // ---------- Result ----------
-  const SAMPLE = {
-    sample: true,
-    title: "範例：雞腿便當",
-    summary: "炸雞腿、白飯、三樣配菜（高麗菜、滷蛋、菜脯）的台式便當。",
-    confidence: "中",
-    items: [
-      { name: "炸雞腿（帶皮）", portion: "1 支，約 180 g", kcal: 430, protein_g: 32, carbs_g: 12, fat_g: 28, fiber_g: 0, sodium_mg: 620 },
-      { name: "白飯", portion: "約 1 碗，200 g", kcal: 280, protein_g: 5, carbs_g: 62, fat_g: 0.5, fiber_g: 0.6, sodium_mg: 2 },
-      { name: "炒高麗菜", portion: "約 80 g", kcal: 55, protein_g: 1.2, carbs_g: 4.5, fat_g: 3.8, fiber_g: 1.6, sodium_mg: 230 },
-      { name: "滷蛋", portion: "1 顆", kcal: 85, protein_g: 6.5, carbs_g: 1.5, fat_g: 5.5, fiber_g: 0, sodium_mg: 330 },
-      { name: "菜脯", portion: "約 20 g", kcal: 40, protein_g: 0.5, carbs_g: 4, fat_g: 2.5, fiber_g: 0.8, sodium_mg: 520 }
-    ],
-    notes: "以一般便當店份量估算，炸物吸油量會讓脂肪有較大誤差。",
-    tips: ["雞腿去皮可少約 100 kcal 和 10 g 脂肪。", "鈉已接近一天的四分之三，今天其他餐盡量清淡。", "配菜可以換成深綠色蔬菜，多補一點纖維。"]
-  };
   let current = null;
 
   function totals(items) {
@@ -630,9 +633,9 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     }).join("");
   }
 
-  function renderResult() { renderCard($("result"), current); renderCard($("sampleResult"), SAMPLE); }
+  function renderResult() { renderCard($("result"), current); }
   function renderCard(el, d) {
-    if (!d) { el.innerHTML = `<h2>分析結果</h2><p class="summary">送出照片後，這一餐的熱量和營養素會顯示在這裡。想先看看長什麼樣子，可以看網頁最下方的範例。</p>`; return; }
+    if (!d) { el.innerHTML = `<h2>分析結果</h2><p class="summary">記完一餐後，這一餐的熱量和營養素會顯示在這裡。</p>`; return; }
     if (d.is_food === false) {
       el.innerHTML = `<h2>看起來不是食物</h2><p class="summary">${esc(d.summary || "照片裡找不到可以估算的餐點，換一張拍得清楚一點的照片試試。")}</p>`;
       return;
@@ -713,6 +716,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     if (isSample(m)) return;
     m.id = newId();
     FIELDS.forEach((f) => { m[f] = Math.round((Number(m[f]) || 0) * 10) / 10; });
+    if (m.date === today()) viewDate = m.date;
     meals = meals.concat([m]); store.set("meals-v2", meals); renderAll();
     enqueue("meals", m.id, m);
   }
@@ -911,28 +915,71 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     }
   });
 
+  // ---------- Day log: today by default, any past day via the date bar or the charts ----------
+  let viewDate = today(), editingId = null;
+  const dateLabel = (k) => { const d = new Date(k + "T00:00:00"); return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
+  const shiftDay = (k, n) => { const d = new Date(k + "T00:00:00"); d.setDate(d.getDate() + n); return dayKey(d); };
+  function showDay(k, scroll) {
+    const tk = today();
+    viewDate = !/^\d{4}-\d{2}-\d{2}$/.test(k || "") || k > tk ? tk : k;
+    editingId = null; renderLog();
+    if (scroll) $("logTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   function renderLog() {
-    const list = meals.filter((m) => m.date === today()).sort((a, b) => a.at - b.at);
+    const tk = today();
+    if (viewDate > tk) viewDate = tk;
+    const isToday = viewDate === tk;
+    const list = meals.filter((m) => m.date === viewDate).sort((a, b) => a.at - b.at);
+    $("logTitle").textContent = isToday ? "今天吃了什麼" : `${dateLabel(viewDate)} 吃了什麼`;
+    $("logDate").value = viewDate; $("logDate").max = tk;
+    $("nextDay").disabled = isToday; $("toToday").hidden = isToday;
     $("dayBars").innerHTML = barsHTML(totals(list), targets());
+    const num = (v) => r1(v);
     $("log").innerHTML = list.length
-      ? list.map((m) => `<li><div class="name">${esc(m.title)}<div class="meta">${new Date(m.at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })}・蛋白質 ${r0(m.protein_g)} g・碳水 ${r0(m.carbs_g)} g・脂肪 ${r0(m.fat_g)} g</div></div><div class="row" style="align-items:center;flex-wrap:nowrap"><span class="num">${r0(m.kcal)} kcal</span><button data-del="${esc(m.id)}" aria-label="刪除 ${esc(m.title)}">刪除</button></div></li>`).join("")
-      : `<li><p class="empty">今天還沒有紀錄。分析完一張照片後，按「加入今天的紀錄」，這裡會幫你加總一整天吃進的熱量和營養。</p></li>`;
-    const t = targets(), sum = totals(list), left = t.kcal - sum.kcal;
-    $("mascotSay").textContent = !list.length
+      ? list.map((m) => m.id === editingId
+        ? `<li class="editing" data-id="${esc(m.id)}"><label class="notes">名稱<input data-f="title" value="${esc(m.title)}" maxlength="60"></label>
+            <div class="edit-grid">${[["kcal", "熱量"], ["protein_g", "蛋白質"], ["carbs_g", "碳水"], ["fat_g", "脂肪"]].map(([f, n]) => `<label>${n}<input data-f="${f}" type="number" inputmode="decimal" min="0" step="0.1" value="${num(m[f])}"></label>`).join("")}</div>
+            <div class="row" style="gap:8px"><button class="primary" data-save="${esc(m.id)}">儲存</button><button data-cancel="1">取消</button></div></li>`
+        : `<li><div class="name">${esc(m.title)}<div class="meta">${new Date(m.at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })}・蛋白質 ${r0(m.protein_g)} g・碳水 ${r0(m.carbs_g)} g・脂肪 ${r0(m.fat_g)} g</div></div><div class="acts"><span class="num">${r0(m.kcal)} kcal</span><button data-edit="${esc(m.id)}" aria-label="修改 ${esc(m.title)}">修改</button><button data-del="${esc(m.id)}" aria-label="刪除 ${esc(m.title)}">刪除</button></div></li>`).join("")
+      : `<li><p class="empty">${isToday ? "今天還沒有紀錄。記完一餐，這裡會幫你加總一整天吃進的熱量和營養。" : "這天沒有紀錄。"}</p></li>`;
+    const todayList = isToday ? list : meals.filter((m) => m.date === tk);
+    const t = targets(), sum = totals(todayList), left = t.kcal - sum.kcal;
+    $("mascotSay").textContent = !todayList.length
       ? "汪！我是邊境牧羊犬小卡，今天吃了什麼，拍給我看看吧。"
       : left >= 0
         ? `汪！今天還可以吃 ${r0(left)} kcal${sum.protein_g < t.protein * 0.6 ? "，記得多補點蛋白質" : ""}，小卡幫你顧著～`
         : `嗚…今天多了 ${r0(-left)} kcal。沒關係，帶小卡去散步走一走，明天再加油！`;
   }
+  function updateMeal(id, patch) {
+    const m = meals.find((x) => x.id === id); if (!m) return;
+    const next = { ...m, ...patch };
+    FIELDS.forEach((f) => { next[f] = Math.round((Number(next[f]) || 0) * 10) / 10; });
+    meals = meals.map((x) => (x.id === id ? next : x)); store.set("meals-v2", meals);
+    editingId = null; renderAll();
+    enqueue("meals", id, next);
+  }
   $("log").addEventListener("click", (e) => {
-    const id = e.target.closest("[data-del]")?.dataset.del;
-    if (id) delMeal(id);
+    const del = e.target.closest("[data-del]")?.dataset.del;
+    if (del) { delMeal(del); return; }
+    const ed = e.target.closest("[data-edit]")?.dataset.edit;
+    if (ed) { editingId = ed; renderLog(); $("log").querySelector('[data-f="title"]')?.focus(); return; }
+    if (e.target.closest("[data-cancel]")) { editingId = null; renderLog(); return; }
+    const sv = e.target.closest("[data-save]")?.dataset.save;
+    if (sv) {
+      const li = e.target.closest("li"), patch = {};
+      li.querySelectorAll("[data-f]").forEach((inp) => { patch[inp.dataset.f] = inp.dataset.f === "title" ? (inp.value.trim() || "一餐").slice(0, 60) : inp.value; });
+      updateMeal(sv, patch);
+    }
   });
+  $("prevDay").onclick = () => showDay(shiftDay(viewDate, -1));
+  $("nextDay").onclick = () => showDay(shiftDay(viewDate, 1));
+  $("toToday").onclick = () => showDay(today());
+  $("logDate").addEventListener("change", (e) => showDay(e.target.value));
   let clearArmed = false;
   $("clearLog").onclick = async () => {
-    if (!clearArmed) { clearArmed = true; $("clearLog").textContent = "再按一次確認清空"; setTimeout(() => { clearArmed = false; $("clearLog").textContent = "清空今天"; }, 3000); return; }
-    clearArmed = false; $("clearLog").textContent = "清空今天";
-    for (const m of meals.filter((x) => x.date === today())) await delMeal(m.id);
+    if (!clearArmed) { clearArmed = true; $("clearLog").textContent = "再按一次確認清空"; setTimeout(() => { clearArmed = false; $("clearLog").textContent = "清空這天"; }, 3000); return; }
+    clearArmed = false; $("clearLog").textContent = "清空這天";
+    for (const m of meals.filter((x) => x.date === viewDate)) await delMeal(m.id);
   };
 
   $("saveBody").onclick = () => {
@@ -983,9 +1030,11 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     lineChart($("fatChart"), rows, bs.filter((b) => b.bodyfat > 0).map((b) => ({ k: b.date, v: r1(b.bodyfat) })), "%", "var(--protein)", null, "這段期間沒有體脂紀錄。");
     $("avgBars").innerHTML = L ? barsHTML(avg, t) : `<p class="empty">這段期間還沒有飲食紀錄。</p>`;
     $("dayTable").innerHTML = L
-      ? `<table><thead><tr><th>日期</th><th>熱量</th><th>蛋白質</th><th>碳水</th><th>脂肪</th><th>纖維</th><th>鈉</th></tr></thead><tbody>${logged.map((r) => `<tr><td>${md(r.d)}（${WD[r.d.getDay()]}）</td><td class="n">${r0(r.kcal)}</td><td class="n">${r0(r.protein_g)}</td><td class="n">${r0(r.carbs_g)}</td><td class="n">${r0(r.fat_g)}</td><td class="n">${r0(r.fiber_g)}</td><td class="n">${r0(r.sodium_mg)}</td></tr>`).join("")}</tbody></table><p class="notes">累計熱量缺口 = 每天消耗（約 ${r0(t.tdee)} kcal）減掉吃進的熱量，只算有紀錄的日子；一天的餐沒記完整，缺口會被高估。</p>`
+      ? `<table><thead><tr><th>日期</th><th>熱量</th><th>蛋白質</th><th>碳水</th><th>脂肪</th><th>纖維</th><th>鈉</th></tr></thead><tbody>${logged.map((r) => `<tr><td><button class="dt-go" data-go="${r.k}">${md(r.d)}（${WD[r.d.getDay()]}）</button></td><td class="n">${r0(r.kcal)}</td><td class="n">${r0(r.protein_g)}</td><td class="n">${r0(r.carbs_g)}</td><td class="n">${r0(r.fat_g)}</td><td class="n">${r0(r.fiber_g)}</td><td class="n">${r0(r.sodium_mg)}</td></tr>`).join("")}</tbody></table><p class="notes">累計熱量缺口 = 每天消耗（約 ${r0(t.tdee)} kcal）減掉吃進的熱量，只算有紀錄的日子；一天的餐沒記完整，缺口會被高估。</p>`
       : `<p class="empty">這段期間還沒有飲食紀錄。</p>`;
   }
+
+  $("dayTable").addEventListener("click", (e) => { const k = e.target.closest("[data-go]")?.dataset.go; if (k) showDay(k, true); });
 
   function capText(r, t) {
     if (!r) return "";
@@ -1020,13 +1069,18 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="每天熱量長條圖">${s}</svg>`;
     const cap = $("kcalCap");
     const last = [...rows].reverse().find((r) => r.n);
-    cap.textContent = last ? capText(last, t) + "（點長條看其他天）" : "這段期間還沒有飲食紀錄。";
+    cap.textContent = last ? capText(last, t) + "（點長條可以看那天吃了什麼）" : "這段期間還沒有飲食紀錄。";
     const show = (e) => {
       const hit = e.target.closest(".hit"); if (!hit) return;
       el.querySelectorAll(".hit.on").forEach((h) => h.classList.remove("on")); hit.classList.add("on");
       cap.textContent = capText(statRows[+hit.dataset.i], t);
     };
-    el.onpointerover = show; el.onclick = show;
+    el.onpointerover = show;
+    el.onclick = (e) => {
+      show(e);
+      const r = statRows[+e.target.closest(".hit")?.dataset.i];
+      if (r && !r.future) showDay(r.k, true);
+    };
   }
 
   function lineChart(el, rows, pts, unit, color, ref, emptyMsg) {
