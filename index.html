@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小卡路里">
-<meta name="description" content="拍照算熱量：用你自己的 AI（Claude、ChatGPT、Gemini）分析餐點，紀錄每天吃了什麼。">
+<meta name="description" content="拍照算熱量：用你自己的 AI（Claude 或 ChatGPT）分析餐點，紀錄每天吃了什麼。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
@@ -296,9 +296,9 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
 
   <section class="panel guide">
     <h2 class="flow-title">怎麼用？3 步就記好一餐</h2>
-    <div class="flow-once"><span>⚙️ <b>第一次用</b>：按「複製小卡指示」，貼到你的 AI（Claude 專案／ChatGPT 專案／Gemini Gem），之後就不用再貼。</span><button id="copyInst2" style="padding:4px 12px;font-size:13px">複製小卡指示</button></div>
+    <div class="flow-once"><span>⚙️ <b>第一次用</b>：按「複製小卡指示」，貼到你的 AI（Claude 或 ChatGPT 的專案），之後就不用再貼。</span><button id="copyInst2" style="padding:4px 12px;font-size:13px">複製小卡指示</button></div>
     <ol class="flow" aria-label="記一餐的流程">
-      <li><div class="ico" aria-hidden="true"><i>1</i>📸</div><div><strong>拍給 AI 看</strong><span>在專屬助手裡丟餐點照片、營養標示，或直接打字</span><div class="ai" aria-label="可以用的 AI"><em>Claude</em><em>ChatGPT</em><em>Gemini</em></div></div></li>
+      <li><div class="ico" aria-hidden="true"><i>1</i>📸</div><div><strong>拍給 AI 看</strong><span>在專屬助手裡丟餐點照片、營養標示，或直接打字</span><div class="ai" aria-label="可以用的 AI"><em>Claude</em><em>ChatGPT</em></div></div></li>
       <li class="arrow" aria-hidden="true"></li>
       <li><div class="ico" aria-hidden="true"><i>2</i>📋</div><div><strong>複製回答</strong><span>按 AI 回答下方的「複製」圖示</span></div></li>
       <li class="arrow" aria-hidden="true"></li>
@@ -307,19 +307,18 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     <div class="flow-done"><img src="/icon-192.png" alt="" aria-hidden="true"><div class="bubble">汪！小卡幫你算好熱量、記進今天了 ✓</div></div>
     <details id="guide">
       <summary>📖 詳細教學（第一次用請看）</summary>
-      <p class="notes">小卡路里不會自己看照片，照片是交給<strong>你自己手機上的 AI</strong>分析：<strong>Claude、ChatGPT、Gemini</strong> 都可以，用免費版就好。再把 AI 的回答貼回這裡，網站幫你算總熱量、記錄和做每週／每月統計。</p>
+      <p class="notes">小卡路里不會自己看照片，照片是交給<strong>你自己手機上的 AI</strong>分析：<strong>Claude 或 ChatGPT</strong> 都可以，用免費版就好。再把 AI 的回答貼回這裡，網站幫你算總熱量、記錄和做每週／每月統計。</p>
 
       <h3>方法一：設定一次專屬助手<span class="tag">推薦</span></h3>
       <p class="notes">先按這個按鈕，複製「小卡指示」：<button id="copyInst" style="padding:6px 14px;font-size:14px">複製小卡指示</button>　再依你用的 AI 做：</p>
       <ul class="rules">
         <li><strong>Claude：</strong>用瀏覽器打開 <a href="https://claude.ai/projects" target="_blank" rel="noopener">claude.ai/projects</a> → 按「<strong>+ New Project</strong>」（新專案），名稱填「小卡路里」（有「Project coordinator」選項就關掉）→ 按「<strong>Set project instructions</strong>」（設定專案指示）→ 貼上 → 儲存。免費版可以建 5 個專案。</li>
-        <li><strong>Gemini：</strong>用瀏覽器打開 <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> → 左下「<strong>設定</strong>」→「<strong>Gem</strong>」→「<strong>新增 Gem</strong>」，名稱填「小卡路里」，指示欄貼上 → 儲存。建好之後手機的 Gemini App 也找得到。</li>
         <li><strong>ChatGPT：</strong>在左側選單找「<strong>專案</strong>」→「新專案」，名稱填「小卡路里」→ 打開專案的設定，在「<strong>指示</strong>」貼上 → 儲存。</li>
         <li>找不到上面這些選項（有些免費帳號沒有）？沒關係，用下面的方法二，每次多貼一段提示詞就好。</li>
       </ul>
       <p class="notes"><strong>之後每次記一餐：</strong></p>
       <ol>
-        <li>打開「小卡路里」專案或 Gem，開新對話。</li>
+        <li>打開「小卡路里」專案，開新對話。</li>
         <li>拍照或選照片送出（餐點、營養標示、菜單截圖都可以）。想補充就打一句，例如「飯只吃一半」。不想拍照也可以直接打字「雞腿便當＋無糖綠茶」。</li>
         <li>按 AI 回答下方的「複製」圖示（或長按選複製），回到這個網站，按「<strong>📋 一鍵貼上並記錄</strong>」，就記好了。</li>
         <li>常吃的東西可以在結果下方按「存成常吃」，下次點一下就好。</li>
@@ -336,7 +335,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       <h3>方法二：每次複製提示詞</h3>
       <ol>
         <li>在下面「記一餐」選「餐點照片」「營養標示」或「打字」。</li>
-        <li>按「複製提示詞」，再打開你用的 AI（Claude、ChatGPT 或 Gemini）。</li>
+        <li>按「複製提示詞」，再打開你用的 AI（Claude 或 ChatGPT）。</li>
         <li>貼上提示詞，附上照片送出。</li>
         <li>複製 AI 的回答，回來按「一鍵貼上並記錄」。</li>
       </ol>
@@ -392,8 +391,8 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       <ol class="steps">
         <li><div><strong>複製提示詞</strong>
           <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button></div>
-          <div class="row" style="gap:8px"><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn-link" id="openGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn-link" id="openGemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
-          <p class="notes">按 Claude／ChatGPT／Gemini 會自動幫你複製提示詞，打開後在輸入框長按「貼上」就好。</p>
+          <div class="row" style="gap:8px"><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn-link" id="openGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></div>
+          <p class="notes">按 Claude 或 ChatGPT 會自動幫你複製提示詞，打開後在輸入框長按「貼上」就好。</p>
           <details><summary class="notes" id="peekSum">複製不了？點這裡長按全選提示詞</summary><div class="prompt-peek" id="promptPeek"></div></details></div></li>
         <li><div><strong id="step2">打開上面任一個 AI，貼上提示詞，附上照片後送出</strong>
           <p class="notes" id="step2note">用 App 或網頁都可以，照片直接在 AI 裡拍或選。</p></div></li>
@@ -1192,8 +1191,8 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     else { $("promptPeek").closest("details").open = true; setStatus("這個瀏覽器不讓網頁複製，請長按下方的提示詞全選複製。", true); }
   };
 
-  // AI buttons: always copy the prompt first (Gemini has no prefill link; apps may drop it too).
-  [["openClaude", "Claude"], ["openGPT", "ChatGPT"], ["openGemini", "Gemini"]].forEach(([id, name]) => {
+  // AI buttons: always copy the prompt first (apps may drop the prefill link).
+  [["openClaude", "Claude"], ["openGPT", "ChatGPT"]].forEach(([id, name]) => {
     $(id).addEventListener("click", (e) => {
       if (kind === "text" && !$("textInput").value.trim()) { e.preventDefault(); setStatus("請先輸入吃了什麼，例如「雞腿便當＋無糖綠茶」。", true); return; }
       refreshPrompt();
