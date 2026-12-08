@@ -127,6 +127,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .prompt-peek { font-size: 12px; color: var(--muted); white-space: pre-wrap; word-break: break-all; background: var(--bg); border-radius: 10px; padding: 8px 10px; margin-top: 6px; }
 .scan-paste { display: grid; gap: 8px; margin: 8px 0 4px; }
 .scan-paste textarea { min-height: 70px; }
+.guide summary { cursor: pointer; font-weight: 700; font-size: 18px; }
+.guide h3 { font-size: 16px; margin: 18px 0 6px; }
+.guide ol { margin: 6px 0; padding-left: 22px; display: grid; gap: 6px; }
+.guide .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
+.guide code { background: var(--bg); border-radius: 6px; padding: 1px 6px; }
 .status { font-size: 14px; color: var(--muted); min-height: 1.6em; }
 .status.err { color: var(--warn); }
 
@@ -244,6 +249,46 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     <p class="say" id="mascotSay">汪！我是邊境牧羊犬小卡，今天吃了什麼，拍給我看看吧。</p>
   </header>
 
+  <section class="panel guide">
+    <details id="guide">
+      <summary>📖 使用教學（第一次用請看）</summary>
+      <p class="notes">小卡路里不會自己看照片，照片是交給<strong>你自己的 Claude</strong>分析（免費版就可以），再把 Claude 的回答貼回這裡，網站幫你算總熱量、記錄和做每週／每月統計。有兩種用法，選一種就好：</p>
+
+      <h3>方法一：建一個 Claude 專案<span class="tag">推薦・只要設定一次</span></h3>
+      <p class="notes">設定好之後，每次只要在專案裡丟照片，不用再複製提示詞。免費版最多可以建 5 個專案。</p>
+      <ol>
+        <li>按這個按鈕，複製「專案指示」：<button id="copyInst" style="padding:6px 14px;font-size:14px">複製專案指示</button></li>
+        <li>用瀏覽器打開 <a href="https://claude.ai/projects" target="_blank" rel="noopener">claude.ai/projects</a>（手機瀏覽器也可以），登入你的 Claude 帳號。</li>
+        <li>按右上角「<strong>+ New Project</strong>」（新專案），名稱填「小卡路里」，建立。如果有看到「Project coordinator」的選項，把它關掉。</li>
+        <li>在專案裡按「<strong>Set project instructions</strong>」（設定專案指示），把剛剛複製的內容貼上，按「<strong>Save instructions</strong>」儲存。</li>
+      </ol>
+      <p class="notes"><strong>之後每次記一餐：</strong></p>
+      <ol>
+        <li>在 Claude 打開「小卡路里」專案，開一個新對話。</li>
+        <li>拍照或選照片送出（餐點、營養標示、菜單截圖都可以）。想補充就打一句，例如「飯只吃一半」「這是營養標示，我吃了半包」。不想拍照也可以直接打字「雞腿便當＋無糖綠茶」。</li>
+        <li>長按 Claude 的回答，選「複製」，回到這個網站，貼在下面「記一餐」的第 3 步，按「送出」。</li>
+        <li>看一下結果沒問題，按「加入今天的紀錄」。常吃的東西可以按「存成常吃」，下次點一下就好。</li>
+      </ol>
+      <p class="notes">體重機 App 的截圖也可以丟進同一個專案，回答貼到第 3 步，網站會自動填進體重、體脂。</p>
+
+      <h3>方法二：每次複製提示詞</h3>
+      <ol>
+        <li>在下面「記一餐」選「餐點照片」「營養標示」或「打字」。</li>
+        <li>按「複製提示詞」，再按「打開 Claude」。</li>
+        <li>在 Claude 貼上提示詞，附上照片送出。</li>
+        <li>把回答整段複製，貼回第 3 步，按「送出」。</li>
+      </ol>
+
+      <h3>常見問題</h3>
+      <ul class="rules">
+        <li><strong>貼回來說「讀不到結果」？</strong>要複製到 Claude 整段回答（含 <code>{</code> 和 <code>}</code>）。如果 Claude 回了一般文字，跟它說「只回 JSON」再複製一次。</li>
+        <li><strong>紀錄存在哪？</strong>只存在你這支手機的瀏覽器裡，不會上傳，別人看不到。清除瀏覽器資料或換手機前，請先按「今天吃了什麼」旁邊的「備份」，到新手機按「還原」。</li>
+        <li><strong>要付錢嗎？</strong>網站免費。Claude 免費版每天能傳的訊息有上限，用完要等一段時間才能再用。</li>
+        <li><strong>準嗎？</strong>照片估算誤差大約 20–30%，拍營養標示最準。</li>
+      </ul>
+    </details>
+  </section>
+
   <section class="bench">
     <div class="panel">
       <div class="res-head">
@@ -262,6 +307,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
         <label for="note">補充說明（選填，可以讓估算更準）</label>
         <input type="text" id="note" placeholder="例：飯只吃一半、無糖綠茶、這包吐司我吃了半份">
       </div>
+      <p class="notes">已經照教學建好 Claude 專案？直接在專案裡傳照片，把回答貼到第 3 步就好。</p>
       <ol class="steps">
         <li><div><strong>複製提示詞</strong>
           <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button><a class="btn-link" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">打開 Claude</a></div>
@@ -867,6 +913,23 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   $("kindLabel").onclick = () => setKind("label");
   $("kindText").onclick = () => setKind("text");
 
+  const PROJECT_INST = `你是「小卡路里」的熱量估算助手。我每次傳照片或文字，你都只回一段 JSON，不要其他文字，不要用工具、不要建立檔案或 artifact。全部用繁體中文。
+
+依我傳的內容判斷 kind：
+- meal（餐點照片、菜單、店家截圖）：估算照片中每樣食物與飲料的營養（台灣常見份量與做法，含油、醬、含糖飲料）。portion 如「約 1 碗 200 g」；g=可食重量公克（飲料填毫升）。若畫面寫了熱量，kcal 照用標示值，蛋白質、碳水、脂肪依食物類型估算，並讓 蛋白質×4＋碳水×4＋脂肪×9 約等於該熱量，notes 註明「熱量為標示值，營養素為估算」。沒有食物則 is_food=false、items 空。
+- label（營養標示）：數字照抄不估算。預設吃 1 份，我有說吃多少就按比例換算。title=品名；portion 如「1 份（185 公克）」；notes 寫「本包裝含 N 份」；標示沒有的欄位填 null；confidence 填「高」。
+- text（只有打字描述）：估算每樣食物與飲料的營養（台灣常見份量與做法；有寫店名或熱量就照用）。portion 如「約 1 碗 200 g」；g=可食重量公克。
+我額外寫的補充（例如「飯只吃一半」）要納入計算。summary、notes 各 20 字內。
+
+格式：{"kind":"meal|label|text","is_food":true,"title":"","summary":"","confidence":"高|中|低","items":[{"name":"","portion":"","g":0,"kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sodium_mg":0}],"notes":"","tips":["最多 2 條、各 20 字內的飲食建議"]}
+
+例外：如果是體重機 App 截圖，改回這個格式（age 只填實際年齡，身體年齡不算；target_weight_kg 取「標準體重」或「目標體重」；看不到填 null）：
+{"measured_date":"YYYY-MM-DD","weight_kg":null,"body_fat_pct":null,"bmr_kcal":null,"bmi":null,"height_cm":null,"age":null,"sex":"f|m","target_weight_kg":null}`;
+  $("copyInst").onclick = async () => {
+    const ok = await copyText(PROJECT_INST);
+    $("copyInst").textContent = ok ? "已複製 ✓" : "複製失敗，請改用方法二";
+    setTimeout(() => { $("copyInst").textContent = "複製專案指示"; }, 3000);
+  };
   const CHAT = "（請直接回答，不要用工具或建立檔案，回覆只要一段 JSON。）\n";
   function buildPrompt() {
     const tips = $("wantTips").checked;
@@ -913,13 +976,18 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     const raw = $("answer").value.trim();
     if (!raw) { setStatus("請先把 Claude 的回答貼在上面的框裡。", true); return; }
     const data = parseAnswer(raw);
+    if (data && typeof data === "object" && !Array.isArray(data.items) && ("weight_kg" in data || "body_fat_pct" in data)) {
+      fillScan(data); $("answer").value = "";
+      setStatus("這是體重機的數據，已經填到「我一天需要多少」那一區了。");
+      return;
+    }
     if (!data || typeof data !== "object") { setStatus("讀不到結果。請確認整段回答都有複製到（要包含 { 和 }），或請 Claude「只回 JSON」再試一次。", true); return; }
     if (data.is_food === false) { setStatus("Claude 說這張照片裡看不到食物，換一張試試。", true); return; }
     data.items = (Array.isArray(data.items) ? data.items : []).filter((it) => it && typeof it === "object");
     if (!data.items.length) { setStatus("結果裡沒有食物項目，請再請 Claude 分析一次。", true); return; }
     delete data.sample; delete data.logged; delete data.faved;
-    data.kind = kind;
-    if (kind !== "label") applyRef(data);
+    data.kind = ["meal", "label", "text"].includes(data.kind) ? data.kind : kind;
+    if (data.kind !== "label") applyRef(data);
     current = data;
     renderResult();
     $("answer").value = "";
@@ -938,6 +1006,10 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     const st = $("scanStatus");
     const d = parseAnswer($("scanAnswer").value);
     if (!d) { st.classList.add("err"); st.textContent = "讀不到結果，請確認整段回答都有貼上。"; return; }
+    fillScan(d);
+  };
+  function fillScan(d) {
+    const st = $("scanStatus");
     st.classList.remove("err");
     {
       const filled = [];
@@ -961,11 +1033,12 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       st.textContent = filled.length ? `已填入：${filled.join("、")}。${saved}請確認一下數字是否正確。` : "截圖裡讀不到數值，請手動輸入。";
       if (filled.length) { $("scanAnswer").value = ""; $("scanPaste").hidden = true; }
     }
-  };
+  }
 
   renderFavs();
   renderTargets();
   setKind("meal");
+  if (!store.get("seen-guide", false)) { $("guide").open = true; store.set("seen-guide", true); }
   syncNote(meals.length ? "紀錄存在這支手機的瀏覽器裡，記得偶爾按「備份」。" : "紀錄只存在這支手機的瀏覽器裡，不會上傳。");
   setStatus("選好上面的方式，照 1、2、3 步驟做就可以。");
 })();
