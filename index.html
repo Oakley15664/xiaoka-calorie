@@ -173,6 +173,15 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .guide > details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
 .to-top { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
 .to-top b { font-size: 18px; line-height: 1; }
+.topnav { position: sticky; top: 0; z-index: 40; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 8px 4px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.topnav::-webkit-scrollbar { display: none; }
+.topnav a { flex: none; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.topnav a.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.topnav a[hidden] { display: none; }
+.topnav a i { font-style: normal; margin-right: 4px; }
+@media (max-width: 520px) { .topnav { gap: 5px; } .topnav a { padding: 5px 9px; font-size: 13px; } .topnav a i { display: none; } }
+.bench a[href="#guideSec"] { color: var(--accent); font-weight: 600; }
+#mealSec, #logSec, #statsPanel, #goalSec, #accountPanel, #guideSec, #logTitle, #result { scroll-margin-top: 64px; }
 .tag { display: inline-block; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: middle; }
 .onetap { width: 100%; font-size: 17px; padding: 14px 18px; margin-top: 6px; }
 .account { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
@@ -308,7 +317,16 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     <p class="say" id="mascotSay">汪！我是邊境牧羊犬小卡，今天吃了什麼，拍給我看看吧。</p>
   </header>
 
-  <section class="bench">
+  <nav class="topnav" aria-label="網站選單">
+    <a href="#mealSec"><i>📸</i>記一餐</a>
+    <a href="#logSec"><i>🍱</i>吃了什麼</a>
+    <a href="#statsPanel"><i>📊</i>統計</a>
+    <a href="#goalSec"><i>⚖️</i>目標</a>
+    <a href="#accountPanel" id="navSync" hidden><i>☁️</i>同步</a>
+    <a href="#guideSec"><i>📖</i>教學</a>
+  </nav>
+
+  <section class="bench" id="mealSec">
     <div class="panel">
       <div class="res-head">
         <h2>記一餐</h2>
@@ -326,7 +344,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
         <label for="note">補充說明（選填，可以讓估算更準）</label>
         <input type="text" id="note" placeholder="例：飯只吃一半、無糖綠茶、這包吐司我吃了半份">
       </div>
-      <p class="notes">已經照教學設定好專屬助手？直接在那裡傳照片，複製回答後按第 3 步的「一鍵貼上並記錄」就好。</p>
+      <p class="notes">第一次用？先看最下面的 <a href="#guideSec">📖 教學</a>。已經照教學設定好專屬助手？直接在那裡傳照片，複製回答後按第 3 步的「一鍵貼上並記錄」就好。</p>
       <ol class="steps">
         <li><div><strong>複製提示詞</strong>
           <div class="row"><button class="primary" id="copyPrompt">複製提示詞</button></div>
@@ -354,7 +372,132 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
     <div class="panel" id="result" aria-live="polite"></div>
   </section>
 
-  <section class="panel guide">
+
+
+
+  <section class="lower">
+    <div class="panel" id="goalSec">
+      <h2>我一天需要多少</h2>
+      <div class="grid2">
+        <div class="field"><label for="sex">性別</label>
+          <select id="sex"><option value="f">女</option><option value="m">男</option></select></div>
+        <div class="field"><label for="age">年齡</label><input type="number" id="age" min="10" max="100" value="30"></div>
+        <div class="field"><label for="height">身高 (cm)</label><input type="number" id="height" min="100" max="230" value="160"></div>
+        <div class="field"><label for="weight">體重 (kg)</label><input type="number" id="weight" min="25" max="250" step="0.1" value="55"></div>
+        <div class="field"><label for="activity">活動量</label>
+          <select id="activity">
+            <option value="1.2">久坐（幾乎不運動）</option>
+            <option value="1.375" selected>輕度（每週運動 1–3 天）</option>
+            <option value="1.55">中度（每週運動 3–5 天）</option>
+            <option value="1.725">高度（每週運動 6–7 天）</option>
+            <option value="1.9">非常高（勞力工作或一天兩練）</option>
+          </select></div>
+        <div class="field"><label for="goal">目標</label>
+          <select id="goal">
+            <option value="lose">減脂</option>
+            <option value="keep" selected>維持體重</option>
+            <option value="gain">增肌</option>
+          </select></div>
+      </div>
+      <div class="res-head">
+        <span class="label">體重機數據：自己輸入，或請 AI 讀體重機 App 截圖</span>
+        <button class="scanbtn" id="scanCopy">複製讀截圖提示詞</button>
+      </div>
+      <div class="scan-paste" id="scanPaste" hidden>
+        <span class="notes">到 AI 貼上提示詞、附上體重機截圖，再把回答貼在這裡：</span>
+        <textarea id="scanAnswer" placeholder="貼上 AI 的回答"></textarea>
+        <div class="row"><button class="primary" id="scanGo">自動填入</button></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label for="bodyfat">體脂率 (%)</label><input type="number" id="bodyfat" min="3" max="70" step="0.1" placeholder="例：28.5"></div>
+        <div class="field"><label for="bmrScale">基礎代謝 (kcal)</label><input type="number" id="bmrScale" min="800" max="4000" placeholder="例：1250"></div>
+        <div class="field"><label for="targetWeight">目標體重 (kg)</label><input type="number" id="targetWeight" min="25" max="250" step="0.1" placeholder="例：52"></div>
+      </div>
+      <div class="row" style="align-items:center">
+        <button id="saveBody" class="primary">記錄今天的體重</button>
+        <span class="status" id="scanStatus" role="status"></span>
+      </div>
+      <div class="targets" id="targets"></div>
+      <p class="notes" id="tdeeNote"></p>
+      <details>
+        <summary>計算依據與查證</summary>
+        <ul class="rules" style="margin-top:8px">
+          <li><strong>基礎代謝：</strong>有體重機數值就直接用；沒有時用 Mifflin-St Jeor 公式（女性 = 10×體重 + 6.25×身高 − 5×年齡 − 161）。系統性回顧發現它在一般人和肥胖者中最常落在實測值 ±10% 以內，是最可靠的估算式。<a href="https://pure.psu.edu/en/publications/comparison-of-predictive-equations-for-resting-metabolic-rate-in-/" target="_blank" rel="noopener">Frankenfield 2005</a>、<a href="https://calculate.qxmd.com/storage/calculators/846/Mifflin-StJeorEquation.html" target="_blank" rel="noopener">公式出處</a></li>
+          <li><strong>活動係數：</strong>久坐 1.2、輕度 1.375、中度 1.55、高度 1.725、非常高 1.9（同上公式出處）。國健署第八版 DRIs 列出 19–30 歲女性（參考體重 52 kg）每日總消耗約 1,437–2,100 kcal，可當範圍參考。<a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=4248&amp;pid=12285" target="_blank" rel="noopener">國健署 DRIs 第八版</a></li>
+          <li><strong>減脂速度：</strong>美國國家心肺血液研究所指引：每天少 500–1,000 kcal，每週約減 0.5–1 公斤；初期目標是減掉體重約 10%。本網站預設少 500 kcal，並設下限女性 1,200、男性 1,500 kcal。<a href="https://webarchive.library.unt.edu/eot2008/20080920160643/http:/www.nhlbi.nih.gov/guidelines/obesity/e_txtbk/txgd/4311.htm" target="_blank" rel="noopener">NHLBI 肥胖治療指引</a></li>
+          <li><strong>估算週數：</strong>用「約 7,700 kcal ≈ 1 公斤脂肪」換算，是常用近似值，實際常因水分和代謝調適而變慢。</li>
+          <li><strong>蛋白質：</strong>有體脂率時依去脂體重計算（減脂 1.8 g/kg、維持 1.6 g/kg），是運動營養常用範圍；原始論文頁面這次無法讀取，請當參考值。</li>
+          <li><strong>脂肪、纖維、鈉：</strong>脂肪約占熱量 28%、纖維每 1,000 kcal 約 14 g、鈉上限 2,300 mg，是常見的一般成人建議值；國健署 DRIs 各章節 PDF 這次無法下載核對。</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="panel" id="logSec">
+      <div class="res-head">
+        <h2 id="logTitle">今天吃了什麼</h2>
+        <div class="row" style="gap:8px">
+          <button id="exportBtn">備份</button>
+          <label class="scanbtn" for="importFile" style="padding:10px 18px;font-size:15px">還原</label>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <button id="clearLog">清空這天</button>
+        </div>
+      </div>
+      <div class="daynav" aria-label="切換日期看紀錄">
+        <button id="prevDay" aria-label="前一天">‹ 前一天</button>
+        <input type="date" id="logDate" aria-label="選日期">
+        <button id="nextDay" aria-label="後一天">後一天 ›</button>
+        <button id="toToday" hidden>回到今天</button>
+      </div>
+      <span class="sync" id="backupNote"></span>
+      <div class="bars" id="dayBars"></div>
+      <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+
+  <section class="panel" id="statsPanel">
+    <div class="res-head">
+      <h2>每週／每月統計</h2>
+      <div class="seg" role="group" aria-label="統計區間">
+        <button id="modeWeek" aria-pressed="true">每週</button>
+        <button id="modeMonth" aria-pressed="false">每月</button>
+      </div>
+    </div>
+    <div class="period">
+      <button id="prevPeriod" aria-label="上一段期間">‹ 上一段</button>
+      <strong id="periodLabel"></strong>
+      <button id="nextPeriod" aria-label="下一段期間">下一段 ›</button>
+      <span class="sync" id="syncNote"></span>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="field">
+      <span class="label">每天吃進的熱量（虛線是你的每日目標，橘色是超標）</span>
+      <div class="chart" id="kcalChart"></div>
+      <div class="cap" id="kcalCap"></div>
+    </div>
+    <div class="charts2">
+      <div class="field"><span class="label">體重 (kg)</span><div class="chart" id="weightChart"></div></div>
+      <div class="field"><span class="label">體脂率 (%)</span><div class="chart" id="fatChart"></div></div>
+    </div>
+    <div class="field"><span class="label">平均每天的營養素，對照目標</span><div class="bars" id="avgBars"></div></div>
+    <details><summary>看每日明細</summary><div class="table-scroll" id="dayTable"></div></details>
+  </section>
+
+
+  <section class="panel" id="accountPanel" hidden>
+    <div class="account">
+      <div><strong>☁️ 雲端同步</strong><span class="tag" style="margin-left:6px">選用</span>
+        <div class="notes" id="acctState">按下按鈕會跳到 Google 的登入畫面，密碼是在 Google 那邊輸入，這個網站拿不到。登入後紀錄會存到雲端，換手機也不會不見。不登入也能照常使用。</div>
+        <div class="notes" style="margin-top:4px">🔒 小提醒：登入後，紀錄會存在網站管理者的雲端資料庫，<strong>其他使用者看不到，但管理者看得到</strong>。不想上傳的話就不要登入，紀錄只會留在你自己的手機。</div></div>
+      <div class="row" style="gap:8px">
+        <button class="primary" id="googleBtn">用 Google 帳號登入</button>
+        <button id="logoutBtn" hidden>登出</button>
+      </div>
+    </div>
+    <span class="notes" id="authMsg"></span>
+  </section>
+
+  <section class="panel guide" id="guideSec">
     <h2 class="flow-title">怎麼用？3 步就記好一餐</h2>
     <div class="flow-once"><span>⚙️ <b>第一次用</b>：按「複製小卡指示」，貼到你的 AI（Claude 或 ChatGPT 的專案），之後就不用再貼。</span><button id="copyInst2" style="padding:4px 12px;font-size:13px">複製小卡指示</button></div>
     <ol class="flow" aria-label="記一餐的流程">
@@ -418,129 +561,6 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
       </ul>
     </details>
   </section>
-
-  <section class="panel" id="accountPanel" hidden>
-    <div class="account">
-      <div><strong>☁️ 雲端同步</strong><span class="tag" style="margin-left:6px">選用</span>
-        <div class="notes" id="acctState">按下按鈕會跳到 Google 的登入畫面，密碼是在 Google 那邊輸入，這個網站拿不到。登入後紀錄會存到雲端，換手機也不會不見。不登入也能照常使用。</div>
-        <div class="notes" style="margin-top:4px">🔒 小提醒：登入後，紀錄會存在網站管理者的雲端資料庫，<strong>其他使用者看不到，但管理者看得到</strong>。不想上傳的話就不要登入，紀錄只會留在你自己的手機。</div></div>
-      <div class="row" style="gap:8px">
-        <button class="primary" id="googleBtn">用 Google 帳號登入</button>
-        <button id="logoutBtn" hidden>登出</button>
-      </div>
-    </div>
-    <span class="notes" id="authMsg"></span>
-  </section>
-
-
-  <section class="lower">
-    <div class="panel">
-      <h2>我一天需要多少</h2>
-      <div class="grid2">
-        <div class="field"><label for="sex">性別</label>
-          <select id="sex"><option value="f">女</option><option value="m">男</option></select></div>
-        <div class="field"><label for="age">年齡</label><input type="number" id="age" min="10" max="100" value="30"></div>
-        <div class="field"><label for="height">身高 (cm)</label><input type="number" id="height" min="100" max="230" value="160"></div>
-        <div class="field"><label for="weight">體重 (kg)</label><input type="number" id="weight" min="25" max="250" step="0.1" value="55"></div>
-        <div class="field"><label for="activity">活動量</label>
-          <select id="activity">
-            <option value="1.2">久坐（幾乎不運動）</option>
-            <option value="1.375" selected>輕度（每週運動 1–3 天）</option>
-            <option value="1.55">中度（每週運動 3–5 天）</option>
-            <option value="1.725">高度（每週運動 6–7 天）</option>
-            <option value="1.9">非常高（勞力工作或一天兩練）</option>
-          </select></div>
-        <div class="field"><label for="goal">目標</label>
-          <select id="goal">
-            <option value="lose">減脂</option>
-            <option value="keep" selected>維持體重</option>
-            <option value="gain">增肌</option>
-          </select></div>
-      </div>
-      <div class="res-head">
-        <span class="label">體重機數據：自己輸入，或請 AI 讀體重機 App 截圖</span>
-        <button class="scanbtn" id="scanCopy">複製讀截圖提示詞</button>
-      </div>
-      <div class="scan-paste" id="scanPaste" hidden>
-        <span class="notes">到 AI 貼上提示詞、附上體重機截圖，再把回答貼在這裡：</span>
-        <textarea id="scanAnswer" placeholder="貼上 AI 的回答"></textarea>
-        <div class="row"><button class="primary" id="scanGo">自動填入</button></div>
-      </div>
-      <div class="grid3">
-        <div class="field"><label for="bodyfat">體脂率 (%)</label><input type="number" id="bodyfat" min="3" max="70" step="0.1" placeholder="例：28.5"></div>
-        <div class="field"><label for="bmrScale">基礎代謝 (kcal)</label><input type="number" id="bmrScale" min="800" max="4000" placeholder="例：1250"></div>
-        <div class="field"><label for="targetWeight">目標體重 (kg)</label><input type="number" id="targetWeight" min="25" max="250" step="0.1" placeholder="例：52"></div>
-      </div>
-      <div class="row" style="align-items:center">
-        <button id="saveBody" class="primary">記錄今天的體重</button>
-        <span class="status" id="scanStatus" role="status"></span>
-      </div>
-      <div class="targets" id="targets"></div>
-      <p class="notes" id="tdeeNote"></p>
-      <details>
-        <summary>計算依據與查證</summary>
-        <ul class="rules" style="margin-top:8px">
-          <li><strong>基礎代謝：</strong>有體重機數值就直接用；沒有時用 Mifflin-St Jeor 公式（女性 = 10×體重 + 6.25×身高 − 5×年齡 − 161）。系統性回顧發現它在一般人和肥胖者中最常落在實測值 ±10% 以內，是最可靠的估算式。<a href="https://pure.psu.edu/en/publications/comparison-of-predictive-equations-for-resting-metabolic-rate-in-/" target="_blank" rel="noopener">Frankenfield 2005</a>、<a href="https://calculate.qxmd.com/storage/calculators/846/Mifflin-StJeorEquation.html" target="_blank" rel="noopener">公式出處</a></li>
-          <li><strong>活動係數：</strong>久坐 1.2、輕度 1.375、中度 1.55、高度 1.725、非常高 1.9（同上公式出處）。國健署第八版 DRIs 列出 19–30 歲女性（參考體重 52 kg）每日總消耗約 1,437–2,100 kcal，可當範圍參考。<a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=4248&amp;pid=12285" target="_blank" rel="noopener">國健署 DRIs 第八版</a></li>
-          <li><strong>減脂速度：</strong>美國國家心肺血液研究所指引：每天少 500–1,000 kcal，每週約減 0.5–1 公斤；初期目標是減掉體重約 10%。本網站預設少 500 kcal，並設下限女性 1,200、男性 1,500 kcal。<a href="https://webarchive.library.unt.edu/eot2008/20080920160643/http:/www.nhlbi.nih.gov/guidelines/obesity/e_txtbk/txgd/4311.htm" target="_blank" rel="noopener">NHLBI 肥胖治療指引</a></li>
-          <li><strong>估算週數：</strong>用「約 7,700 kcal ≈ 1 公斤脂肪」換算，是常用近似值，實際常因水分和代謝調適而變慢。</li>
-          <li><strong>蛋白質：</strong>有體脂率時依去脂體重計算（減脂 1.8 g/kg、維持 1.6 g/kg），是運動營養常用範圍；原始論文頁面這次無法讀取，請當參考值。</li>
-          <li><strong>脂肪、纖維、鈉：</strong>脂肪約占熱量 28%、纖維每 1,000 kcal 約 14 g、鈉上限 2,300 mg，是常見的一般成人建議值；國健署 DRIs 各章節 PDF 這次無法下載核對。</li>
-        </ul>
-      </details>
-    </div>
-
-    <div class="panel">
-      <div class="res-head">
-        <h2 id="logTitle">今天吃了什麼</h2>
-        <div class="row" style="gap:8px">
-          <button id="exportBtn">備份</button>
-          <label class="scanbtn" for="importFile" style="padding:10px 18px;font-size:15px">還原</label>
-          <input type="file" id="importFile" accept="application/json,.json" hidden>
-          <button id="clearLog">清空這天</button>
-        </div>
-      </div>
-      <div class="daynav" aria-label="切換日期看紀錄">
-        <button id="prevDay" aria-label="前一天">‹ 前一天</button>
-        <input type="date" id="logDate" aria-label="選日期">
-        <button id="nextDay" aria-label="後一天">後一天 ›</button>
-        <button id="toToday" hidden>回到今天</button>
-      </div>
-      <span class="sync" id="backupNote"></span>
-      <div class="bars" id="dayBars"></div>
-      <ul class="log" id="log"></ul>
-    </div>
-  </section>
-
-
-  <section class="panel" id="statsPanel">
-    <div class="res-head">
-      <h2>每週／每月統計</h2>
-      <div class="seg" role="group" aria-label="統計區間">
-        <button id="modeWeek" aria-pressed="true">每週</button>
-        <button id="modeMonth" aria-pressed="false">每月</button>
-      </div>
-    </div>
-    <div class="period">
-      <button id="prevPeriod" aria-label="上一段期間">‹ 上一段</button>
-      <strong id="periodLabel"></strong>
-      <button id="nextPeriod" aria-label="下一段期間">下一段 ›</button>
-      <span class="sync" id="syncNote"></span>
-    </div>
-    <div class="tiles" id="tiles"></div>
-    <div class="field">
-      <span class="label">每天吃進的熱量（虛線是你的每日目標，橘色是超標）</span>
-      <div class="chart" id="kcalChart"></div>
-      <div class="cap" id="kcalCap"></div>
-    </div>
-    <div class="charts2">
-      <div class="field"><span class="label">體重 (kg)</span><div class="chart" id="weightChart"></div></div>
-      <div class="field"><span class="label">體脂率 (%)</span><div class="chart" id="fatChart"></div></div>
-    </div>
-    <div class="field"><span class="label">平均每天的營養素，對照目標</span><div class="bars" id="avgBars"></div></div>
-    <details><summary>看每日明細</summary><div class="table-scroll" id="dayTable"></div></details>
-  </section>
-
 
   <button class="to-top" id="toTop" hidden aria-label="回到最上面"><b>↑</b>回到最上面</button>
 
@@ -820,7 +840,7 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   }
   function initSync() {
     if (!SB_URL || !SB_KEY || !SB_GOOGLE) return;
-    $("accountPanel").hidden = false;
+    $("accountPanel").hidden = false; $("navSync").hidden = false;
     const sc = document.createElement("script");
     sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
     sc.onload = async () => {
@@ -1377,6 +1397,14 @@ details summary { cursor: pointer; font-size: 14px; color: var(--accent); }
   renderFavs();
   renderTargets();
   setKind("meal");
+  // Highlight the menu item for the section on screen.
+  const navLinks = [...document.querySelectorAll(".topnav a")];
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((ents) => {
+      ents.forEach((en) => { if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id)); });
+    }, { rootMargin: "-70px 0px -60% 0px" });
+    navLinks.forEach((a) => { const t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
+  }
   const toTop = $("toTop");
   const onScroll = () => { toTop.hidden = window.scrollY < 500; };
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
