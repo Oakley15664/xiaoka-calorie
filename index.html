@@ -410,6 +410,12 @@ textarea, input, select { border-radius: 14px !important; }
 .colorpick button[data-c="mint"] { --sw: linear-gradient(135deg, #127e6c 50%, #daf2ec 50%); }
 .colorpick button[data-c="tea"] { --sw: linear-gradient(135deg, #9a5b2e 50%, #f6e8d9 50%); }
 .colorpick button[data-c="xiaoka"] { --sw: linear-gradient(135deg, #2f2a26 50%, #dcae78 50%); }
+
+.kcalsum .badge { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-style: normal; font-weight: 700; font-size: 12px; line-height: 1; vertical-align: 1px; }
+.kbar-marks .badge { width: auto; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; }
+.kbar-marks .lim .badge { background: var(--hi); }
+.kbar-marks span.c { transform: translateX(-50%); top: calc(var(--l) * 24px + 2px); }
+.kbar-marks { height: calc(var(--lv, 1) * 24px + 4px); }
 </style>
 </head>
 <body>
@@ -1086,20 +1092,16 @@ textarea, input, select { border-radius: 14px !important; }
       const diff = r0(tg.tdee - lim);
       const same = Math.abs(tg.tdee - lim) < 1;
       const marks = [
-        { k: "bmr", v: tg.bmr, name: "BMR" },
-        ...(same ? [] : [{ k: "tdee", v: tg.tdee, name: "TDEE" }]),
-        { k: "lim", v: lim, name: same ? "上限＝TDEE" : "上限" }
+        { k: "bmr", v: tg.bmr, name: "基" },
+        ...(same ? [] : [{ k: "tdee", v: tg.tdee, name: "每" }]),
+        { k: "lim", v: lim, name: same ? "建＝每" : "建" }
       ];
-      // Labels sit under their marker (pointing left or right); only overlapping ones drop a line.
+      // One-character badges centred under their tick; overlapping ones drop a line.
       const W = Math.max(240, ($("kcalSum").clientWidth || 320) - 24), rows = [];
       [...marks].sort((x, y) => x.v - y.v).forEach((m) => {
-        const x = (pos(m.v) / 100) * W, w = m.name.length * (m.name.charCodeAt(0) < 128 ? 8 : 12) + 30;
-        const pref = x > W / 2, fits = (r, L, R) => L >= 0 && R <= W && !(rows[r] || []).some(([a, b]) => L < b + 8 && R > a - 8);
-        for (let l = 0; ; l++) {
-          const opts = [pref, !pref].map((rt) => [rt, rt ? x - w : x, rt ? x : x + w]);
-          const hit = opts.find(([, L, R]) => fits(l, L, R)) || (l > 3 ? opts[0] : null);
-          if (hit) { m.r = hit[0]; m.l = l; (rows[l] = rows[l] || []).push([hit[1], hit[2]]); break; }
-        }
+        const x = (pos(m.v) / 100) * W, w = m.name.length * 13 + 14, L = x - w / 2, R = x + w / 2;
+        let l = 0; while ((rows[l] || []).some(([a, b]) => L < b + 4 && R > a - 4)) l++;
+        (rows[l] = rows[l] || []).push([L, R]); m.l = l;
       });
       $("kcalSum").className = "kcalsum" + (over ? " over" : "");
       $("kcalSum").innerHTML = `
@@ -1112,10 +1114,10 @@ textarea, input, select { border-radius: 14px !important; }
           <div class="eat" style="width:${pos(ate)}%"></div>
           ${marks.map((m) => `<i class="tick ${m.k}" style="left:${pos(m.v)}%"></i>`).join("")}
         </div>
-        <div class="kbar-marks" style="--lv:${rows.length}">${marks.map((m) => `<span class="${m.k}${m.r ? " r" : ""}" style="left:${pos(m.v)}%;--l:${m.l}">${m.r ? "" : "▲ "}${m.name}${m.r ? " ▲" : ""}</span>`).join("")}</div>
-        <p class="defs"><b>BMR 基礎代謝率 ${n(tg.bmr)} kcal</b>：什麼都不做、躺著休息一天也會用掉的熱量，用來維持心跳、呼吸和體溫。</p>
-        <p class="defs"><b>TDEE 每日總消耗熱量 ${n(tg.tdee)} kcal</b>：BMR 再加上走路、上班、做家事、運動用掉的熱量，就是你一天實際消耗多少。吃到 TDEE 體重大致不變。</p>
-        <p class="defs"><b>上限＝建議上限 ${n(lim)} kcal</b>：${diff > 0 ? `比 TDEE 少 ${diff.toLocaleString()} kcal，每天這樣吃，大約一週可以減 ${r1((diff * 7) / 7700)} 公斤。` : diff < 0 ? `比 TDEE 多 ${(-diff).toLocaleString()} kcal，用來增重。` : "跟 TDEE 一樣，用來維持體重。"}${lim < tg.bmr ? "現在的建議上限比 BMR 還低，容易餓、掉肌肉，不建議長期這樣吃。" : "盡量不要長期吃得比 BMR 還少，容易餓、掉肌肉。"}</p>
+        <div class="kbar-marks" style="--lv:${rows.length}">${marks.map((m) => `<span class="${m.k} c" style="left:${pos(m.v)}%;--l:${m.l}"><i class="badge">${m.name}</i></span>`).join("")}</div>
+        <p class="defs"><i class="badge">基</i> <b>基礎代謝率（BMR）${n(tg.bmr)} kcal</b>：什麼都不做、躺著休息一天也會用掉的熱量，用來維持心跳、呼吸和體溫。</p>
+        <p class="defs"><i class="badge">每</i> <b>每日總消耗熱量（TDEE）${n(tg.tdee)} kcal</b>：BMR 再加上走路、上班、做家事、運動用掉的熱量，就是你一天實際消耗多少。吃到 TDEE 體重大致不變。</p>
+        <p class="defs"><i class="badge">建</i> <b>建議上限 ${n(lim)} kcal</b>：${diff > 0 ? `比 TDEE 少 ${diff.toLocaleString()} kcal，每天這樣吃，大約一週可以減 ${r1((diff * 7) / 7700)} 公斤。` : diff < 0 ? `比 TDEE 多 ${(-diff).toLocaleString()} kcal，用來增重。` : "跟 TDEE 一樣，用來維持體重。"}${lim < tg.bmr ? "現在的建議上限比 BMR 還低，容易餓、掉肌肉，不建議長期這樣吃。" : "盡量不要長期吃得比 BMR 還少，容易餓、掉肌肉。"}</p>
         <p class="hint">${over
           ? `超過 ${n(rest)} kcal。偶爾一天沒關係，看「統計」的一週平均更準。`
           : `這些數字是照<a href="#goalSec">每日所需</a>算的，填好身高、體重和活動量會更準。`}</p>`;
