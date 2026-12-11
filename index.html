@@ -1093,7 +1093,7 @@ textarea, input, select { border-radius: 14px !important; }
       // Labels sit under their marker (pointing left or right); only overlapping ones drop a line.
       const W = Math.max(240, ($("kcalSum").clientWidth || 320) - 24), rows = [];
       [...marks].sort((x, y) => x.v - y.v).forEach((m) => {
-        const x = (pos(m.v) / 100) * W, w = m.name.length * 12 + n(m.v).length * 7.5 + 16;
+        const x = (pos(m.v) / 100) * W, w = m.name.length * 12 + n(m.v).length * 7.5 + 50;
         const pref = x > W / 2, fits = (r, L, R) => L >= 0 && R <= W && !(rows[r] || []).some(([a, b]) => L < b + 8 && R > a - 8);
         for (let l = 0; ; l++) {
           const opts = [pref, !pref].map((rt) => [rt, rt ? x - w : x, rt ? x : x + w]);
@@ -1112,7 +1112,7 @@ textarea, input, select { border-radius: 14px !important; }
           <div class="eat" style="width:${pos(ate)}%"></div>
           ${marks.map((m) => `<i class="tick ${m.k}" style="left:${pos(m.v)}%"></i>`).join("")}
         </div>
-        <div class="kbar-marks" style="--lv:${rows.length}">${marks.map((m) => `<span class="${m.k}${m.r ? " r" : ""}" style="left:${pos(m.v)}%;--l:${m.l}">${m.r ? "" : "▲ "}${m.name} <b>${n(m.v)}</b>${m.r ? " ▲" : ""}</span>`).join("")}</div>
+        <div class="kbar-marks" style="--lv:${rows.length}">${marks.map((m) => `<span class="${m.k}${m.r ? " r" : ""}" style="left:${pos(m.v)}%;--l:${m.l}">${m.r ? "" : "▲ "}${m.name} <b>${n(m.v)}</b> kcal${m.r ? " ▲" : ""}</span>`).join("")}</div>
         <p class="defs"><b>基礎代謝</b>：躺著不動也會用掉的熱量。<b>每天消耗</b>：基礎代謝加上活動量。<b>建議上限</b>：${diff > 0 ? `比每天消耗少 ${diff.toLocaleString()}，用來減脂` : diff < 0 ? `比每天消耗多 ${(-diff).toLocaleString()}，用來增重` : "跟每天消耗一樣，維持體重"}。</p>
         <p class="hint">${over
           ? `超過 ${n(rest)} kcal。偶爾一天沒關係，看「統計」的一週平均更準。`
