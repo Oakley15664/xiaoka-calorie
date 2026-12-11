@@ -416,6 +416,7 @@ textarea, input, select { border-radius: 14px !important; }
 .kbar-marks .lim .badge { background: var(--hi); }
 .kbar-marks { position: relative; font-size: 13px; line-height: 24px; }
 .kbar-marks span { position: absolute; white-space: nowrap; }
+    .kbar-marks small { font-size: 11px; }
 .kbar-marks.top { margin-bottom: -4px; }
 
 .pwa { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
@@ -1127,7 +1128,7 @@ textarea, input, select { border-radius: 14px !important; }
       // Lower value hangs left of its tick, higher value hangs right, so the two rarely collide; stack only if they still do.
       const place = (list) => { const rows = []; const sorted = [...list].sort((x, y) => x.v - y.v);
         sorted.forEach((m, idx) => {
-          const x = (pos(m.v) / 100) * W, w = 30 + n(m.v).length * 8;
+          const x = (pos(m.v) / 100) * W, w = 64 + n(m.v).length * 8;
           let side = sorted.length > 1 ? (idx === 0 ? "l" : "r") : "c";
           if (side === "l" && x - w < 0) side = "r"; if (side === "r" && x + w > W) side = "l";
           const L = side === "l" ? x - w : side === "r" ? x : x - (x / W) * w, R = L + w;
@@ -1136,7 +1137,7 @@ textarea, input, select { border-radius: 14px !important; }
         return rows.length; };
       const top = marks.filter((m) => m.k !== "lim"), bot = marks.filter((m) => m.k === "lim");
       const topRows = place(top), botRows = place(bot);
-      const label = (m, up) => `<span class="${m.k}" style="left:${pos(m.v)}%;transform:translateX(${m.side === "l" ? "calc(-100% - 2px)" : m.side === "r" ? "2px" : `-${pos(m.v)}%`});${up ? "bottom" : "top"}:${m.l * 26}px"><i class="badge">${m.name}</i> <b>${n(m.v)}</b></span>`;
+      const label = (m, up) => `<span class="${m.k}" style="left:${pos(m.v)}%;transform:translateX(${m.side === "l" ? "calc(-100% - 2px)" : m.side === "r" ? "2px" : `-${pos(m.v)}%`});${up ? "bottom" : "top"}:${m.l * 26}px"><i class="badge">${m.name}</i> <b>${n(m.v)}</b> <small>kcal</small></span>`;
       $("kcalSum").className = "kcalsum" + (over ? " over" : "");
       $("kcalSum").innerHTML = `
         <div class="kbar-top">
