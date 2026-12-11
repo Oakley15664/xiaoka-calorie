@@ -416,6 +416,11 @@ textarea, input, select { border-radius: 14px !important; }
 .kbar-marks .lim .badge { background: var(--hi); }
 .kbar-marks span.c { transform: translateX(-50%); top: calc(var(--l) * 24px + 2px); }
 .kbar-marks { height: calc(var(--lv, 1) * 24px + 4px); }
+
+.pwa { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.pwa summary, #guide summary { cursor: pointer; font-weight: 700; }
+.pwa h3 { font-size: 15px; margin: 12px 0 4px; }
+.pwa #pwaInstall { margin-top: 10px; width: 100%; }
 </style>
 </head>
 <body>
@@ -637,6 +642,26 @@ textarea, input, select { border-radius: 14px !important; }
       <li><div class="ico" aria-hidden="true"><i>3</i>🐶</div><div><strong>一鍵貼上</strong><span>回到這裡按「📋 一鍵貼上並記錄」</span></div></li>
     </ol>
     <div class="flow-done"><img src="/icon-192.png" alt="" aria-hidden="true"><div class="bubble">汪！小卡幫你算好熱量、記進今天了 ✓</div></div>
+    <details id="pwaGuide" class="pwa">
+      <summary>📱 放到手機桌面，像 App 一樣打開</summary>
+      <p class="notes" id="pwaDone" hidden>✓ 你現在就是從手機桌面打開的，不用再設定。</p>
+      <div id="pwaSteps">
+        <button class="primary" id="pwaInstall" hidden>📲 安裝到手機桌面</button>
+        <h3>iPhone／iPad（要用 Safari）</h3>
+        <ol class="rules">
+          <li>用 <strong>Safari</strong> 打開這個網站（從 LINE 點開的話，先按右下角選「用 Safari 開啟」）。</li>
+          <li>點下方的「<strong>分享</strong>」按鈕（方框加向上箭頭）。</li>
+          <li>往下滑，點「<strong>加入主畫面</strong>」，再按右上角「新增」。</li>
+        </ol>
+        <h3>Android（用 Chrome）</h3>
+        <ol class="rules">
+          <li>用 <strong>Chrome</strong> 打開這個網站。</li>
+          <li>點右上角「<strong>⋮</strong>」。</li>
+          <li>點「<strong>加到主畫面</strong>」或「<strong>安裝應用程式</strong>」，再按「安裝」。</li>
+        </ol>
+        <p class="notes">⚠️ iPhone 桌面上的小卡路里和 Safari 裡的紀錄是分開存的。換過去之前，先用 Google 登入「雲端同步」，或在「今日紀錄」按「💾 備份」，到桌面版再按「📂 還原」。</p>
+      </div>
+    </details>
     <details id="guide">
       <summary>📖 詳細教學（第一次用請看）</summary>
       <p class="notes">小卡路里不會自己看照片，照片是交給<strong>你自己手機上的 AI</strong>分析：<strong>Claude 或 ChatGPT</strong> 都可以，用免費版就好。再把 AI 的回答貼回這裡，網站幫你算總熱量、記錄和做每週／每月統計。</p>
@@ -1577,6 +1602,14 @@ textarea, input, select { border-radius: 14px !important; }
   }
   document.querySelectorAll(".colorpick button").forEach((b) => b.addEventListener("click", () => setColor(b.dataset.c, true)));
   setColor(getColor(), false);
+  // Home-screen install: hide the guide when already installed; offer a one-tap install where the browser allows it (Android Chrome).
+  (() => {
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (standalone) { $("pwaDone").hidden = false; $("pwaSteps").hidden = true; return; }
+    let deferred = null;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; $("pwaInstall").hidden = false; });
+    $("pwaInstall").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $("pwaInstall").hidden = true; };
+  })();
   // First visit: health notice that must be acknowledged once.
   (() => {
     const KEY = "consent-v1";
