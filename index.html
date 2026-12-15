@@ -1995,24 +1995,33 @@ textarea, input, select { border-radius: 14px !important; }
       K.text(b, PX + bw + 16, y + 74, { px: 24, max: PCW - bw - 16 });
       y += 100;
     });
+    y += 6; y = K.heading(body ? "身體數據" : "目標與活動量", y);
+    const v = (id) => +halfNum($(id).value) || 0;
+    const h = v("height"), w = v("weight"), bf = v("bodyfat"), tw = v("targetWeight");
+    const actFull = $("activity").selectedOptions[0]?.textContent || "", actM = actFull.match(/^(.+?)（(.+)）$/);
+    const goalName = $("goal").selectedOptions[0]?.textContent || "";
+    // [label, value, unit, columns spanned (default 1)]
+    const cells2 = [
+      body && ["性別", $("sex").value === "m" ? "男" : "女", ""], body && v("age") && ["年齡", r0(v("age")), "歲"], body && h && ["身高", r1(h), "cm"], body && w && ["體重", r1(w), "kg"],
+      body && h && w && ["BMI", r1(w / (h / 100) ** 2), ""], body && bf > 0 && ["體脂率", r1(bf), "%"], body && bf > 0 && w && ["去脂體重", r1(w * (1 - bf / 100)), "kg"],
+      body && tw > 0 && ["目標體重", r1(tw), "kg"], body && tw > 0 && w && w !== tw && [w > tw ? "還要減" : "還要增", r1(Math.abs(w - tw)), "kg"],
+      ["目標", goalName, ""], ["活動量", actM ? actM[1] : actFull, actM ? actM[2] : "", 2]
+    ].filter(Boolean);
+    const g2 = 18, cw2 = (PCW - g2 * 2) / 3, ch2 = 128;
+    let col = 0, row = 0;
+    cells2.forEach(([k, val, u, span = 1]) => {
+      const wide = span > 1;
+      if (col + span > 3) { col = 0; row++; }
+      const cx = PX + col * (cw2 + g2), cy = y + row * (ch2 + g2), cw3 = cw2 * span + g2 * (span - 1);
+      ctx.fillStyle = C["accent-soft"]; rrect(ctx, cx, cy, cw3, ch2, 26); ctx.fill();
+      K.text(k, cx + 26, cy + 42, { px: 24, w: 700 });
+      const isNum = /^[\d.]+$/.test(String(val));
+      const vw = K.text(String(val), cx + 26, cy + 98, { px: isNum ? 42 : 38, kind: isNum ? "n" : "b", w: isNum ? 600 : 700, max: cw3 - 52 });
+      if (u) K.text(wide ? `（${u}）` : ` ${u}`, cx + 26 + vw + (wide ? 4 : 0), cy + 96, { px: wide ? 28 : 22, max: cw3 - 52 - vw });
+      col += span; if (col >= 3) { col = 0; row++; }
+    });
+    y += (row + (col ? 1 : 0)) * (ch2 + g2);
     if (body) {
-      y += 6; y = K.heading("身體數據", y);
-      const v = (id) => +halfNum($(id).value) || 0;
-      const h = v("height"), w = v("weight"), bf = v("bodyfat"), tw = v("targetWeight");
-      const cells2 = [
-        ["性別", $("sex").value === "m" ? "男" : "女", ""], v("age") && ["年齡", r0(v("age")), "歲"], h && ["身高", r1(h), "cm"], w && ["體重", r1(w), "kg"],
-        h && w && ["BMI", r1(w / (h / 100) ** 2), ""], bf > 0 && ["體脂率", r1(bf), "%"], bf > 0 && w && ["去脂體重", r1(w * (1 - bf / 100)), "kg"],
-        tw > 0 && ["目標體重", r1(tw), "kg"], tw > 0 && w && w !== tw && [w > tw ? "還要減" : "還要增", r1(Math.abs(w - tw)), "kg"]
-      ].filter(Boolean);
-      const g2 = 18, cw2 = (PCW - g2 * 2) / 3, ch2 = 128;
-      cells2.forEach(([k, val, u], i) => {
-        const cx = PX + (i % 3) * (cw2 + g2), cy = y + Math.floor(i / 3) * (ch2 + g2);
-        ctx.fillStyle = C["accent-soft"]; rrect(ctx, cx, cy, cw2, ch2, 26); ctx.fill();
-        K.text(k, cx + 26, cy + 42, { px: 24, w: 700 });
-        const vw = K.text(String(val), cx + 26, cy + 98, { px: 42, kind: /\d/.test(val) ? "n" : "b", w: 600 });
-        if (u) K.text(` ${u}`, cx + 26 + vw, cy + 96, { px: 22 });
-      });
-      y += Math.ceil(cells2.length / 3) * (ch2 + g2);
       const miss = [!v("age") && "年齡", !h && "身高", !w && "體重"].filter(Boolean);
       if (miss.length) { K.text(`（${miss.join("、")}還沒填，填好後算出來的數字會更準）`, PX, y + 30, { px: 22, max: PCW }); y += 50; }
     }
