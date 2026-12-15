@@ -546,9 +546,9 @@ textarea, input, select { border-radius: 14px !important; }
       <div class="grid2">
         <div class="field"><label for="sex">性別</label>
           <select id="sex"><option value="f">女</option><option value="m">男</option></select></div>
-        <div class="field"><label for="age">年齡</label><input type="number" id="age" min="10" max="100" value="30"></div>
-        <div class="field"><label for="height">身高 (cm)</label><input type="number" id="height" min="100" max="230" value="160"></div>
-        <div class="field"><label for="weight">體重 (kg)</label><input type="number" id="weight" min="25" max="250" step="0.1" value="55"></div>
+        <div class="field"><label for="age">年齡</label><input type="text" inputmode="decimal" id="age" min="10" max="100" value="30"></div>
+        <div class="field"><label for="height">身高 (cm)</label><input type="text" inputmode="decimal" id="height" min="100" max="230" value="160"></div>
+        <div class="field"><label for="weight">體重 (kg)</label><input type="text" inputmode="decimal" id="weight" min="25" max="250" step="0.1" value="55"></div>
         <div class="field"><label for="activity">活動量</label>
           <select id="activity">
             <option value="1.2">久坐（幾乎不運動）</option>
@@ -574,9 +574,9 @@ textarea, input, select { border-radius: 14px !important; }
         <div class="row"><button class="primary" id="scanGo">自動填入</button></div>
       </div>
       <div class="grid3">
-        <div class="field"><label for="bodyfat">體脂率 (%)</label><input type="number" id="bodyfat" min="3" max="70" step="0.1" placeholder="例：28.5"></div>
-        <div class="field"><label for="bmrScale">基礎代謝 (kcal)</label><input type="number" id="bmrScale" min="800" max="4000" placeholder="例：1250"></div>
-        <div class="field"><label for="targetWeight">目標體重 (kg)</label><input type="number" id="targetWeight" min="25" max="250" step="0.1" placeholder="例：52"></div>
+        <div class="field"><label for="bodyfat">體脂率 (%)</label><input type="text" inputmode="decimal" id="bodyfat" min="3" max="70" step="0.1" placeholder="例：28.5"></div>
+        <div class="field"><label for="bmrScale">基礎代謝 (kcal)</label><input type="text" inputmode="decimal" id="bmrScale" min="800" max="4000" placeholder="例：1250"></div>
+        <div class="field"><label for="targetWeight">目標體重 (kg)</label><input type="text" inputmode="decimal" id="targetWeight" min="25" max="250" step="0.1" placeholder="例：52"></div>
       </div>
       <div class="row" style="align-items:center">
         <button id="saveBody" class="primary">記錄今天的體重</button>
@@ -776,6 +776,19 @@ textarea, input, select { border-radius: 14px !important; }
   const profileIds = ["sex", "age", "height", "weight", "activity", "goal", "bodyfat", "bmrScale", "targetWeight", "nickname"];
   const savedProfile = store.get("profile", null);
   if (savedProfile) profileIds.forEach((k) => { if (savedProfile[k] != null) $(k).value = savedProfile[k]; });
+  // Number fields are plain text so full-width digits typed on a Chinese keyboard (６１) aren't silently dropped
+  // the way type="number" drops them; convert them to normal digits as the person types.
+  const NUM_IDS = ["age", "height", "weight", "bodyfat", "bmrScale", "targetWeight"];
+  function halfNum(v) {
+    return String(v ?? "").replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/。/g, ".")
+      .replace(/[^\d.]/g, "").replace(/\./g, (d, i, str) => (str.indexOf(".") === i ? d : ""));
+  }
+  const normNum = (el) => { const v = halfNum(el.value); if (v !== el.value) el.value = v; };
+  NUM_IDS.forEach((id) => {
+    const el = $(id); normNum(el);
+    el.addEventListener("input", (e) => { if (!e.isComposing) normNum(el); });
+    el.addEventListener("compositionend", () => { normNum(el); el.dispatchEvent(new Event("input")); });
+  });
 
   function targets() {
     const p = Object.fromEntries(profileIds.map((k) => [k, $(k).value]));
@@ -1198,7 +1211,7 @@ textarea, input, select { border-radius: 14px !important; }
     $("log").innerHTML = list.length
       ? list.map((m) => m.id === editingId
         ? `<li class="editing" data-id="${esc(m.id)}"><label class="notes">名稱<input data-f="title" value="${esc(m.title)}" maxlength="60"></label>
-            <div class="edit-grid">${[["kcal", "熱量"], ["protein_g", "蛋白質"], ["carbs_g", "碳水"], ["fat_g", "脂肪"]].map(([f, n]) => `<label>${n}<input data-f="${f}" type="number" inputmode="decimal" min="0" step="0.1" value="${num(m[f])}"></label>`).join("")}</div>
+            <div class="edit-grid">${[["kcal", "熱量"], ["protein_g", "蛋白質"], ["carbs_g", "碳水"], ["fat_g", "脂肪"]].map(([f, n]) => `<label>${n}<input data-f="${f}" type="text" inputmode="decimal" min="0" step="0.1" value="${num(m[f])}"></label>`).join("")}</div>
             <div class="row" style="gap:8px"><button class="primary" data-save="${esc(m.id)}">儲存</button><button data-cancel="1">取消</button></div></li>`
         : `<li><div class="name">${esc(m.title)}<div class="meta">${new Date(m.at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })}・蛋白質 ${r0(m.protein_g)} g・碳水 ${r0(m.carbs_g)} g・脂肪 ${r0(m.fat_g)} g</div></div><div class="acts"><span class="num">${r0(m.kcal)} kcal</span><button data-edit="${esc(m.id)}" aria-label="修改 ${esc(m.title)}">修改</button><button data-del="${esc(m.id)}" aria-label="刪除 ${esc(m.title)}">刪除</button></div></li>`).join("")
       : `<li><p class="empty">${isToday ? "今天還沒有紀錄。記完一餐，這裡會幫你加總一整天吃進的熱量和營養。" : "這天沒有紀錄。"}</p></li>`;
@@ -1213,7 +1226,7 @@ textarea, input, select { border-radius: 14px !important; }
   function updateMeal(id, patch) {
     const m = meals.find((x) => x.id === id); if (!m) return;
     const next = { ...m, ...patch };
-    FIELDS.forEach((f) => { next[f] = Math.round((Number(next[f]) || 0) * 10) / 10; });
+    FIELDS.forEach((f) => { next[f] = Math.round((Number(halfNum(next[f])) || 0) * 10) / 10; });
     meals = meals.map((x) => (x.id === id ? next : x)); store.set("meals-v2", meals);
     editingId = null; renderAll();
     enqueue("meals", id, next);
@@ -1978,20 +1991,24 @@ textarea, input, select { border-radius: 14px !important; }
     });
     if (body) {
       y += 6; y = K.heading("身體數據", y);
-      const v = (id) => $(id).value;
-      const chips = [
-        v("sex") === "m" ? "男" : "女", v("age") && `${v("age")} 歲`, v("height") && `${v("height")} cm`, v("weight") && `${v("weight")} kg`,
-        +v("bodyfat") > 0 && `體脂 ${v("bodyfat")}%`, +v("targetWeight") > 0 && `目標 ${v("targetWeight")} kg`
+      const v = (id) => +halfNum($(id).value) || 0;
+      const h = v("height"), w = v("weight"), bf = v("bodyfat"), tw = v("targetWeight");
+      const cells2 = [
+        ["性別", $("sex").value === "m" ? "男" : "女", ""], v("age") && ["年齡", r0(v("age")), "歲"], h && ["身高", r1(h), "cm"], w && ["體重", r1(w), "kg"],
+        h && w && ["BMI", r1(w / (h / 100) ** 2), ""], bf > 0 && ["體脂率", r1(bf), "%"], bf > 0 && w && ["去脂體重", r1(w * (1 - bf / 100)), "kg"],
+        tw > 0 && ["目標體重", r1(tw), "kg"], tw > 0 && w && w !== tw && [w > tw ? "還要減" : "還要增", r1(Math.abs(w - tw)), "kg"]
       ].filter(Boolean);
-      let x = PX;
-      chips.forEach((c) => {
-        const w = K.width(c, 26, "b", 700) + 40;
-        if (x + w > PX + PCW) { x = PX; y += 66; }
-        ctx.fillStyle = C["accent-soft"]; rrect(ctx, x, y, w, 52, 26); ctx.fill();
-        K.text(c, x + w / 2, y + 35, { px: 26, w: 700, align: "center" });
-        x += w + 14;
+      const g2 = 18, cw2 = (PCW - g2 * 2) / 3, ch2 = 128;
+      cells2.forEach(([k, val, u], i) => {
+        const cx = PX + (i % 3) * (cw2 + g2), cy = y + Math.floor(i / 3) * (ch2 + g2);
+        ctx.fillStyle = C["accent-soft"]; rrect(ctx, cx, cy, cw2, ch2, 26); ctx.fill();
+        K.text(k, cx + 26, cy + 42, { px: 24, w: 700 });
+        const vw = K.text(String(val), cx + 26, cy + 98, { px: 42, kind: /\d/.test(val) ? "n" : "b", w: 600 });
+        if (u) K.text(` ${u}`, cx + 26 + vw, cy + 96, { px: 22 });
       });
-      y += 66;
+      y += Math.ceil(cells2.length / 3) * (ch2 + g2);
+      const miss = [!v("age") && "年齡", !h && "身高", !w && "體重"].filter(Boolean);
+      if (miss.length) { K.text(`（${miss.join("、")}還沒填，填好後算出來的數字會更準）`, PX, y + 30, { px: 22, max: PCW }); y += 50; }
     }
     return y;
   }
