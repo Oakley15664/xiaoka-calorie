@@ -396,6 +396,12 @@ textarea, input, select { border-radius: 14px !important; }
 .consent-card button { width: 100%; min-height: 48px; font-size: 16px; }
 @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .consent-card { animation: none; } }
+.savepic { padding: 6px 14px; font-size: 14px; white-space: nowrap; }
+.pic-card { max-height: calc(100dvh - 24px); overflow-y: auto; gap: 12px; }
+.picmodal { padding: 12px; }
+.pic-wrap { display: grid; place-items: center; min-height: 160px; background: var(--accent-soft); border-radius: 16px; padding: 10px; }
+.pic-wrap img { display: block; max-width: 100%; max-height: 52dvh; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.12); -webkit-touch-callout: default; }
+.pic-card .notes { margin: 0; }
 
 /* Theme colours the user can pick (default 小卡色). Mint is the base :root above. */
 :root[data-color="tea"] { --bg: #fbf5ee; --ink: #3b2a20; --muted: #3b2a20; --line: #ecdccb; --accent: #9a5b2e; --accent-soft: #f6e8d9; --warn: #c2362f; --warn-soft: #fde6e3; }
@@ -431,6 +437,17 @@ textarea, input, select { border-radius: 14px !important; }
 </style>
 </head>
 <body>
+<div class="consent picmodal" id="picModal" hidden role="dialog" aria-modal="true" aria-labelledby="picTitle">
+  <div class="consent-card pic-card">
+    <h2 id="picTitle">存成圖片</h2>
+    <div class="pic-wrap"><p class="notes" id="picBusy">圖片產生中…</p><img id="picImg" alt="要儲存的圖片預覽" hidden></div>
+    <div class="field"><label for="picName">名字（選填，會寫在圖上）</label><input type="text" id="picName" maxlength="20" placeholder="例：小明"></div>
+    <label class="consent-check" id="picBodyRow"><input type="checkbox" id="picBody" checked><span>顯示身體數字（性別、年齡、身高、體重、體脂）</span></label>
+    <button class="primary" id="picSave" disabled>📥 下載圖片</button>
+    <p class="notes" id="picHint"></p>
+    <button id="picClose">關閉</button>
+  </div>
+</div>
 <div class="consent" id="consent" hidden role="dialog" aria-modal="true" aria-labelledby="consentTitle">
   <div class="consent-card">
     <h2 id="consentTitle">使用前，小卡想先說一下</h2>
@@ -521,7 +538,11 @@ textarea, input, select { border-radius: 14px !important; }
 
   <section class="lower">
     <div class="panel" id="goalSec">
-      <h2>我一天需要多少</h2>
+      <div class="res-head">
+        <h2>我一天需要多少</h2>
+        <button class="savepic" data-pic="goal">📷 存成圖片</button>
+      </div>
+      <div class="field"><label for="nickname">名字（選填，存成圖片時會寫在圖上）</label><input type="text" id="nickname" maxlength="20" placeholder="例：小明" autocomplete="nickname"></div>
       <div class="grid2">
         <div class="field"><label for="sex">性別</label>
           <select id="sex"><option value="f">女</option><option value="m">男</option></select></div>
@@ -579,6 +600,7 @@ textarea, input, select { border-radius: 14px !important; }
     <div class="panel" id="logSec">
       <div class="res-head">
         <h2 id="logTitle">今天吃了什麼</h2>
+        <button class="savepic" data-pic="log">📷 存成圖片</button>
       </div>
       <div class="kcalsum" id="kcalSum" aria-live="polite"></div>
       <div class="btn3 small">
@@ -608,6 +630,7 @@ textarea, input, select { border-radius: 14px !important; }
         <button id="modeWeek" aria-pressed="true">每週</button>
         <button id="modeMonth" aria-pressed="false">每月</button>
       </div>
+      <button class="savepic" data-pic="stats">📷 存成圖片</button>
     </div>
     <div class="period">
       <button id="prevPeriod" aria-label="上一段期間">‹ 上一段</button>
@@ -750,7 +773,7 @@ textarea, input, select { border-radius: 14px !important; }
   const r1 = (n) => Math.round((Number(n) || 0) * 10) / 10;
 
   // ---------- Daily targets ----------
-  const profileIds = ["sex", "age", "height", "weight", "activity", "goal", "bodyfat", "bmrScale", "targetWeight"];
+  const profileIds = ["sex", "age", "height", "weight", "activity", "goal", "bodyfat", "bmrScale", "targetWeight", "nickname"];
   const savedProfile = store.get("profile", null);
   if (savedProfile) profileIds.forEach((k) => { if (savedProfile[k] != null) $(k).value = savedProfile[k]; });
 
@@ -1240,13 +1263,9 @@ textarea, input, select { border-radius: 14px !important; }
   }
   let statRows = [];
 
-  function renderStats() {
+  function statsSummary() {
     const days = periodDays(), t = targets(), tk = today();
-    $("modeWeek").setAttribute("aria-pressed", stat.mode === "week");
-    $("modeMonth").setAttribute("aria-pressed", stat.mode === "month");
-    $("periodLabel").textContent = stat.mode === "week" ? `${md(days[0])} – ${md(days[6])}` : `${days[0].getFullYear()} 年 ${days[0].getMonth() + 1} 月`;
-    $("nextPeriod").disabled = stat.offset >= 0;
-    const rows = statRows = days.map((d) => { const k = dayKey(d); const ms = meals.filter((m) => m.date === k); return { d, k, future: k > tk, n: ms.length, ...totals(ms) }; });
+    const rows = days.map((d) => { const k = dayKey(d); const ms = meals.filter((m) => m.date === k); return { d, k, future: k > tk, n: ms.length, ...totals(ms) }; });
     const logged = rows.filter((r) => r.n > 0), L = logged.length;
     const avg = Object.fromEntries(FIELDS.map((f) => [f, L ? logged.reduce((s, r) => s + r[f], 0) / L : 0]));
     const onTarget = logged.filter((r) => r.kcal <= t.kcal + 50).length;
@@ -1255,12 +1274,24 @@ textarea, input, select { border-radius: 14px !important; }
     const ws = bs.filter((b) => b.weight > 0);
     const wChange = ws.length >= 2 ? ws[ws.length - 1].weight - ws[0].weight : null;
     const past = rows.filter((r) => !r.future).length;
-    $("tiles").innerHTML = [
-      ["平均每日熱量", L ? `${r0(avg.kcal).toLocaleString()}` : "—", `目標 ${r0(t.kcal).toLocaleString()} kcal`, L && avg.kcal > t.kcal + 50],
-      ["熱量達標天數", L ? `${onTarget} / ${L}` : "—", `已記錄 ${L} 天，共 ${past} 天`, false],
-      [deficit >= 0 ? "累計熱量缺口" : "累計熱量超出", L ? `${r0(Math.abs(deficit)).toLocaleString()}` : "—", L ? `約${deficit >= 0 ? "減掉" : "增加"} ${r1(Math.abs(deficit) / 7700)} kg 脂肪` : "kcal", deficit < 0],
-      ["體重變化", wChange == null ? "—" : `${wChange > 0 ? "+" : ""}${r1(wChange)} kg`, ws.length >= 2 ? `${r1(ws[0].weight)} → ${r1(ws[ws.length - 1].weight)} kg` : "這段期間至少要記錄 2 次體重", wChange > 0 && t.goal === "lose"]
-    ].map(([k, v, s, bad]) => `<div class="tile"><span class="label">${k}</span><span class="v${bad ? " bad" : ""}">${v}</span><span class="s">${s}</span></div>`).join("");
+    const T = (key, k, v, s, bad) => ({ key, k, v, s, bad });
+    const tiles = [
+      T("kcal", "平均每日熱量", L ? `${r0(avg.kcal).toLocaleString()}` : "—", `目標 ${r0(t.kcal).toLocaleString()} kcal`, L && avg.kcal > t.kcal + 50),
+      T("days", "熱量達標天數", L ? `${onTarget} / ${L}` : "—", `已記錄 ${L} 天，共 ${past} 天`, false),
+      T("deficit", deficit >= 0 ? "累計熱量缺口" : "累計熱量超出", L ? `${r0(Math.abs(deficit)).toLocaleString()}` : "—", L ? `約${deficit >= 0 ? "減掉" : "增加"} ${r1(Math.abs(deficit) / 7700)} kg 脂肪` : "kcal", deficit < 0),
+      T("weight", "體重變化", wChange == null ? "—" : `${wChange > 0 ? "+" : ""}${r1(wChange)} kg`, ws.length >= 2 ? `${r1(ws[0].weight)} → ${r1(ws[ws.length - 1].weight)} kg` : "這段期間至少要記錄 2 次體重", wChange > 0 && t.goal === "lose")
+    ];
+    return { rows, logged, L, avg, onTarget, deficit, bs, ws, wChange, past, tiles };
+  }
+
+  function renderStats() {
+    const days = periodDays(), t = targets(), tk = today();
+    $("modeWeek").setAttribute("aria-pressed", stat.mode === "week");
+    $("modeMonth").setAttribute("aria-pressed", stat.mode === "month");
+    $("periodLabel").textContent = stat.mode === "week" ? `${md(days[0])} – ${md(days[6])}` : `${days[0].getFullYear()} 年 ${days[0].getMonth() + 1} 月`;
+    $("nextPeriod").disabled = stat.offset >= 0;
+    const S = statsSummary(), rows = statRows = S.rows, { logged, L, avg, bs, ws } = S;
+    $("tiles").innerHTML = S.tiles.map(({ k, v, s, bad }) => `<div class="tile"><span class="label">${k}</span><span class="v${bad ? " bad" : ""}">${v}</span><span class="s">${s}</span></div>`).join("");
 
     kcalChart(rows, t);
     lineChart($("weightChart"), rows, ws.map((b) => ({ k: b.date, v: r1(b.weight) })), "kg", "var(--fat)", t.tw > 0 ? t.tw : null, "這段期間沒有體重紀錄。量完體重按「記錄今天的體重與體脂」，或上傳體重機截圖。");
@@ -1657,6 +1688,388 @@ textarea, input, select { border-radius: 14px !important; }
     $("pwaInstall").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $("pwaInstall").hidden = true; };
   })();
   setMascot(getMascot(), false);
+  // ---------- Save a tab as an image ----------
+  // Drawn on a canvas (not a screenshot) so the card looks the same on every phone and computer.
+  const PIC = { kind: null, blob: null, url: null, fname: "", timer: 0, seq: 0 };
+  const PW = 1080, PM = 44, PP = 56, PX = PM + PP, PCW = PW - PX * 2;
+  const isTouch = matchMedia("(pointer: coarse)").matches;
+  const canShareFiles = (() => { try { return isTouch && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] }); } catch { return false; } })();
+  const dateFull = (k) => { const d = new Date(k + "T00:00:00"); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
+  const kfmt = (v) => r0(Math.abs(v)).toLocaleString();
+
+  function picColors() {
+    const probe = document.createElement("i"); probe.style.display = "none"; document.body.appendChild(probe);
+    const c1 = document.createElement("canvas"); c1.width = c1.height = 1;
+    const x = c1.getContext("2d", { willReadFrequently: true });
+    const get = (v) => {
+      probe.style.color = `var(--${v})`;
+      x.clearRect(0, 0, 1, 1); x.fillStyle = "#000"; x.fillStyle = getComputedStyle(probe).color; x.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = x.getImageData(0, 0, 1, 1).data; return `rgba(${r},${g},${b},${(a / 255).toFixed(3)})`;
+    };
+    const C = {};
+    ["bg", "surface", "ink", "line", "accent", "accent-ink", "accent-soft", "warn", "warn-soft", "fill", "hi", "bar", "protein", "carbs", "fat"].forEach((k) => { C[k] = get(k); });
+    probe.remove(); return C;
+  }
+  function rrect(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function fitText(ctx, s, maxW) {
+    s = String(s); if (ctx.measureText(s).width <= maxW) return s;
+    while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+    return s + "…";
+  }
+  function wrapText(ctx, s, maxW) {
+    const lines = []; let cur = "";
+    for (const ch of String(s)) { if (ctx.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch; } else cur += ch; }
+    if (cur) lines.push(cur); return lines;
+  }
+  function paw(ctx, x, y, s, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.ellipse(x, y + s * 0.28, s * 0.36, s * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    [[-0.42, -0.12], [-0.15, -0.38], [0.15, -0.38], [0.42, -0.12]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.ellipse(x + dx * s, y + dy * s, s * 0.14, s * 0.17, 0, 0, Math.PI * 2); ctx.fill(); });
+  }
+
+  // Drawing context with the fonts and colours of the current theme.
+  function picKit(ctx, C) {
+    const F = { d: cssVar("--font-display"), b: cssVar("--font-body"), n: cssVar("--font-num") };
+    const font = (px, kind = "b", w = 400) => { ctx.font = `${w} ${px}px ${F[kind]}`; };
+    const text = (s, x, y, o = {}) => {
+      font(o.px || 28, o.kind || "b", o.w || 400); ctx.fillStyle = o.color || C.ink; ctx.textAlign = o.align || "left"; ctx.textBaseline = "alphabetic";
+      const t = o.max ? fitText(ctx, s, o.max) : String(s); ctx.fillText(t, x, y); return ctx.measureText(t).width;
+    };
+    const width = (s, px, kind = "b", w = 400) => { font(px, kind, w); return ctx.measureText(String(s)).width; };
+    const heading = (s, y) => { text(s, PX, y + 40, { px: 36, kind: "d", w: 700 }); return y + 66; };
+    const badge = (ch, x, y, bg) => { // y = top; returns width
+      const w = Math.max(40, width(ch, 24, "d", 700) + 22);
+      ctx.fillStyle = bg || C.accent; rrect(ctx, x, y, w, 40, 20); ctx.fill();
+      text(ch, x + w / 2, y + 29, { px: 24, kind: "d", w: 700, color: C["accent-ink"], align: "center" }); return w;
+    };
+    // Nutrient bars: [name, value, target, unit, colour, warnWhenOver]
+    const bars = (rows, y) => {
+      const lw = 140, rw = 250, tx = PX + lw, tw = PCW - lw - rw;
+      rows.forEach(([k, v, max, u, c, warnOver]) => {
+        const pct = max ? (v / max) * 100 : 0, over = warnOver && pct > 100;
+        text(k, PX, y + 30, { px: 28, w: 700 });
+        ctx.fillStyle = C["accent-soft"]; rrect(ctx, tx, y + 8, tw, 26, 13); ctx.fill();
+        if (pct > 0) { ctx.fillStyle = over ? C.warn : c; rrect(ctx, tx, y + 8, Math.max(26, (tw * Math.min(100, pct)) / 100), 26, 13); ctx.fill(); }
+        text(`${r0(pct)}%・${r0(v).toLocaleString()}${u}`, PX + PCW, y + 31, { px: 24, kind: "n", w: 600, align: "right", color: over ? C.warn : C.ink });
+        y += 54;
+      });
+      return y;
+    };
+    return { F, font, text, width, heading, badge, bars };
+  }
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function drawHeader(ctx, K, C, img, title, sub) {
+    const y = PX, s = 128;
+    ctx.save(); ctx.beginPath(); ctx.arc(PX + s / 2, y + s / 2, s / 2, 0, Math.PI * 2); ctx.closePath();
+    ctx.fillStyle = C["accent-soft"]; ctx.fill(); ctx.clip();
+    if (img && img.naturalWidth) {
+      const m = Math.min(img.naturalWidth, img.naturalHeight);
+      try { ctx.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, PX, y, s, s); } catch {}
+    }
+    ctx.restore();
+    ctx.lineWidth = 6; ctx.strokeStyle = C.accent; ctx.beginPath(); ctx.arc(PX + s / 2, y + s / 2, s / 2 - 3, 0, Math.PI * 2); ctx.stroke();
+    const tx = PX + s + 32, tw = PCW - s - 32;
+    let px = 60; while (px > 36 && K.width(title, px, "d", 700) > tw) px -= 2;
+    K.text(title, tx, y + 64, { px, kind: "d", w: 700, max: tw });
+    K.text(sub, tx, y + 112, { px: 30, max: tw });
+    return y + s + 44;
+  }
+  function drawFooter(ctx, K, C, y) {
+    y += 16; ctx.fillStyle = C.line; ctx.fillRect(PX, y, PCW, 3); y += 54;
+    paw(ctx, PX + 16, y - 12, 30, C.accent);
+    K.text("小卡路里", PX + 44, y, { px: 30, kind: "d", w: 700 });
+    K.text("xiaoka-calorie.vercel.app", PX + PCW, y, { px: 24, kind: "n", align: "right" });
+    return y + 20;
+  }
+
+  // Calorie bar with 基 / 每 above and 建 below, same layout as on the page.
+  function drawKbar(ctx, K, C, y, tg, ate) {
+    const lim = tg.kcal, max = Math.max(lim * 1.3, tg.tdee * 1.3, ate * 1.06) || 1, pos = (v) => PX + (Math.min(v, max) / max) * PCW;
+    const marks = [{ k: "bmr", v: tg.bmr, name: "基" }, { k: "tdee", v: tg.tdee, name: "每" }, { k: "lim", v: lim, name: "建" }];
+    marks.forEach((m) => { m.w = 40 + 10 + K.width(kfmt(m.v), 30, "n", 600) + 8 + K.width("kcal", 22); });
+    const place = (list) => {
+      const rows = [], sorted = [...list].sort((a, b) => a.v - b.v);
+      sorted.forEach((m, i) => {
+        const x = pos(m.v);
+        let side = sorted.length > 1 ? (i === 0 ? "l" : "r") : "c";
+        if (side === "l" && x - m.w - 6 < PX) side = "r";
+        if (side === "r" && x + 6 + m.w > PX + PCW) side = "l";
+        let L = side === "l" ? x - m.w - 6 : side === "r" ? x + 6 : x - m.w / 2;
+        L = Math.max(PX, Math.min(L, PX + PCW - m.w)); const R = L + m.w;
+        let l = 0; while ((rows[l] || []).some(([a, b]) => L < b + 12 && R > a - 12)) l++;
+        (rows[l] = rows[l] || []).push([L, R]); m.l = l; m.L = L;
+      });
+      return rows.length;
+    };
+    const top = marks.filter((m) => m.k !== "lim"), bot = marks.filter((m) => m.k === "lim");
+    const topRows = place(top), botRows = place(bot), RH = 52;
+    const label = (m, yy) => {
+      const bw = K.badge(m.name, m.L, yy, m.k === "lim" ? C.hi : C.accent);
+      const nw = K.text(kfmt(m.v), m.L + bw + 10, yy + 31, { px: 30, kind: "n", w: 600 });
+      K.text("kcal", m.L + bw + 10 + nw + 8, yy + 30, { px: 22 });
+    };
+    top.forEach((m) => label(m, y + (topRows - 1 - m.l) * RH));
+    y += topRows * RH + 6;
+    const bh = 70, x0 = PX, over = ate > lim;
+    ctx.save(); rrect(ctx, x0, y, PCW, bh, bh / 2); ctx.fillStyle = C.surface; ctx.fill(); ctx.clip();
+    if (ate > 0) {
+      ctx.fillStyle = C.fill; ctx.fillRect(x0, y, pos(Math.min(ate, lim)) - x0, bh);
+      if (over) { ctx.fillStyle = C.warn; ctx.fillRect(pos(lim), y, pos(ate) - pos(lim), bh); }
+    }
+    marks.forEach((m) => {
+      ctx.strokeStyle = C.ink; ctx.lineWidth = m.k === "lim" ? 6 : 3; ctx.setLineDash(m.k === "lim" ? [] : [8, 7]);
+      ctx.beginPath(); ctx.moveTo(pos(m.v), y); ctx.lineTo(pos(m.v), y + bh); ctx.stroke();
+    });
+    ctx.restore(); ctx.setLineDash([]);
+    ctx.lineWidth = 7; ctx.strokeStyle = C.ink; rrect(ctx, x0 + 3.5, y + 3.5, PCW - 7, bh - 7, (bh - 7) / 2); ctx.stroke();
+    y += bh + 12;
+    bot.forEach((m) => label(m, y + m.l * RH));
+    return y + botRows * RH + 4;
+  }
+
+  function nutriRows(sum, t, withKcal) {
+    const rows = [
+      ["蛋白質", sum.protein_g, t.protein, "g", "protein", false], ["碳水", sum.carbs_g, t.carbs, "g", "carbs", false],
+      ["脂肪", sum.fat_g, t.fat, "g", "fat", true], ["纖維", sum.fiber_g, t.fiber, "g", "bar", false], ["鈉", sum.sodium_mg, t.sodium, "mg", "ink", true]
+    ];
+    if (withKcal) rows.unshift(["熱量", sum.kcal, t.kcal, "kcal", "bar", true]);
+    return rows;
+  }
+
+  function drawLog(ctx, K, C, img, name) {
+    const tk = today(), isToday = viewDate === tk;
+    const list = meals.filter((m) => m.date === viewDate).sort((a, b) => a.at - b.at);
+    const tg = targets(), sum = totals(list), ate = sum.kcal, rest = tg.kcal - ate, over = rest < 0;
+    let y = drawHeader(ctx, K, C, img, `${name ? name + "的" : ""}${isToday ? "今日紀錄" : "飲食紀錄"}`, dateFull(viewDate));
+    K.text(isToday ? "今天已吃" : "這天吃了", PX, y + 30, { px: 28, w: 700 });
+    K.text(over ? "超過建議上限" : "還可以吃", PX + PCW, y + 30, { px: 28, w: 700, align: "right", color: over ? C.warn : C.hi });
+    const big = (v, x, align, color) => {
+      const kw = K.width(" kcal", 28), nw = K.width(kfmt(v), 84, "n", 600);
+      const sx = align === "right" ? x - kw - nw : x;
+      K.text(kfmt(v), sx, y + 118, { px: 84, kind: "n", w: 600, color });
+      K.text(" kcal", sx + nw, y + 116, { px: 28, color });
+    };
+    big(ate, PX, "left", C.ink); big(rest, PX + PCW, "right", over ? C.warn : C.hi);
+    y += 150;
+    const pct = tg.kcal ? r0((ate / tg.kcal) * 100) : 0;
+    K.text(`吃到建議上限的 ${pct}%`, PX, y + 36, { px: 36, kind: "d", w: 700, color: over ? C.warn : C.hi });
+    y += 64;
+    y = drawKbar(ctx, K, C, y, tg, ate) + 24;
+    y = K.heading("營養素", y);
+    y = K.bars(nutriRows(sum, tg, false).map((r) => [r[0], r[1], r[2], r[3], C[r[4]], r[5]]), y) + 20;
+    y = K.heading(list.length ? `吃了 ${list.length} 餐` : "吃了什麼", y);
+    if (!list.length) { K.text("這天還沒有紀錄。", PX, y + 34, { px: 28 }); return y + 60; }
+    const MAXN = 14;
+    list.slice(0, MAXN).forEach((m, i) => {
+      if (i) { ctx.fillStyle = C.line; ctx.fillRect(PX, y, PCW, 2); }
+      const kw = K.width(kfmt(m.kcal), 32, "n", 600) + K.width(" kcal", 22);
+      K.text(m.title || "一餐", PX, y + 44, { px: 30, w: 700, max: PCW - kw - 30 });
+      const nw = K.width(kfmt(m.kcal), 32, "n", 600);
+      K.text(kfmt(m.kcal), PX + PCW - K.width(" kcal", 22) - nw, y + 44, { px: 32, kind: "n", w: 600 });
+      K.text(" kcal", PX + PCW, y + 43, { px: 22, align: "right" });
+      const time = new Date(m.at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+      K.text(`${time}・蛋白質 ${r0(m.protein_g)} g・碳水 ${r0(m.carbs_g)} g・脂肪 ${r0(m.fat_g)} g`, PX, y + 84, { px: 23, max: PCW });
+      y += 104;
+    });
+    if (list.length > MAXN) { K.text(`…還有 ${list.length - MAXN} 餐`, PX, y + 34, { px: 26 }); y += 50; }
+    return y;
+  }
+
+  function drawStats(ctx, K, C, img, name, body) {
+    const S = statsSummary(), t = targets();
+    const label = $("periodLabel").textContent, mode = stat.mode === "week" ? "每週統計" : "每月統計";
+    let y = drawHeader(ctx, K, C, img, `${name ? name + "的" : ""}${mode}`, label);
+    const tiles = S.tiles.filter((x) => body || x.key !== "weight");
+    const gap = 20, tw = (PCW - gap) / 2, th = 176;
+    tiles.forEach((x, i) => {
+      const full = tiles.length % 2 === 1 && i === tiles.length - 1;
+      const tx = PX + (full ? 0 : (i % 2) * (tw + gap)), ty = y + Math.floor(i / 2) * (th + gap), w = full ? PCW : tw;
+      ctx.fillStyle = C["accent-soft"]; rrect(ctx, tx, ty, w, th, 28); ctx.fill();
+      K.text(x.k, tx + 28, ty + 46, { px: 24, w: 700, max: w - 56 });
+      let px = 52; while (px > 30 && K.width(x.v, px, "n", 600) > w - 56) px -= 2;
+      K.text(x.v, tx + 28, ty + 110, { px, kind: "n", w: 600, color: x.bad ? C.warn : C.ink });
+      K.text(x.s, tx + 28, ty + 150, { px: 22, max: w - 56 });
+    });
+    y += Math.ceil(tiles.length / 2) * (th + gap) + 20;
+
+    y = K.heading("每天吃進的熱量", y);
+    const rows = S.rows, H = 380, pl = 76, pb = 44, cx0 = PX + pl, cw = PCW - pl, ch = H - pb;
+    const step = 500, topV = Math.ceil(Math.max(t.kcal * 1.25, ...rows.map((r) => r.kcal)) / step) * step || step;
+    const yy = (v) => y + ch * (1 - v / topV);
+    for (let v = 0; v <= topV; v += step) {
+      ctx.fillStyle = C.line; ctx.fillRect(cx0, yy(v), cw, 2);
+      K.text(v.toLocaleString(), cx0 - 12, yy(v) + 8, { px: 20, kind: "n", align: "right" });
+    }
+    const n = rows.length, bw = cw / n, barW = Math.max(8, Math.min(60, bw * 0.62)), tk = today();
+    rows.forEach((r, i) => {
+      const cx = cx0 + bw * i + bw / 2;
+      if (r.n) { ctx.fillStyle = r.kcal > t.kcal + 50 ? C.warn : C.bar; const h = Math.max(4, y + ch - yy(r.kcal)); rrect(ctx, cx - barW / 2, y + ch - h, barW, h, Math.min(10, barW / 2)); ctx.fill(); }
+      const show = n <= 7 || i === 0 || (i + 1) % 5 === 0 || r.k === tk;
+      if (show) K.text(n <= 7 ? WD[r.d.getDay()] : String(r.d.getDate()), cx, y + H - 8, { px: 22, align: "center", w: r.k === tk ? 700 : 400 });
+    });
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.setLineDash([12, 9]);
+    ctx.beginPath(); ctx.moveTo(cx0, yy(t.kcal)); ctx.lineTo(cx0 + cw, yy(t.kcal)); ctx.stroke(); ctx.setLineDash([]);
+    const tl = `建議 ${kfmt(t.kcal)}`, tlw = K.width(tl, 22, "b", 700) + 20;
+    ctx.fillStyle = C.surface; rrect(ctx, cx0 + cw - tlw, yy(t.kcal) - 38, tlw, 32, 10); ctx.fill();
+    K.text(tl, cx0 + cw - 10, yy(t.kcal) - 14, { px: 22, w: 700, align: "right" });
+    y += H + 30;
+
+    y = K.heading("平均每天的營養素，對照目標", y);
+    if (S.L) y = K.bars(nutriRows(S.avg, t, true).map((r) => [r[0], r[1], r[2], r[3], C[r[4]], r[5]]), y) + 10;
+    else { K.text("這段期間還沒有飲食紀錄。", PX, y + 34, { px: 28 }); y += 60; }
+
+    if (body) {
+      const line = (title, pts, unit, color) => {
+        if (pts.length === 0) return;
+        y += 16; y = K.heading(title, y);
+        const H2 = 240, pl2 = 76, x0 = PX + pl2, w2 = PCW - pl2 - 20, h2 = H2 - 40, idx = Object.fromEntries(rows.map((r, i) => [r.k, i]));
+        let lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v)); if (hi - lo < 2) { lo -= 1; hi += 1; }
+        const px = (k) => x0 + (rows.length > 1 ? (idx[k] / (rows.length - 1)) * w2 : w2 / 2), py = (v) => y + 10 + h2 * (1 - (v - lo) / (hi - lo));
+        [lo, hi].forEach((v) => { ctx.fillStyle = C.line; ctx.fillRect(x0, py(v), w2, 2); K.text(r1(v), x0 - 12, py(v) + 8, { px: 20, kind: "n", align: "right" }); });
+        ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(px(p.k), py(p.v)) : ctx.moveTo(px(p.k), py(p.v)))); ctx.stroke();
+        pts.forEach((p) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px(p.k), py(p.v), 9, 0, Math.PI * 2); ctx.fill(); });
+        const last = pts[pts.length - 1];
+        K.text(`${r1(last.v)} ${unit}`, Math.min(px(last.k), x0 + w2), py(last.v) - 18, { px: 24, kind: "n", w: 600, align: "right" });
+        y += H2;
+      };
+      line("體重 (kg)", S.ws.map((b) => ({ k: b.date, v: r1(b.weight) })), "kg", C.fat);
+      line("體脂率 (%)", S.bs.filter((b) => b.bodyfat > 0).map((b) => ({ k: b.date, v: r1(b.bodyfat) })), "%", C.protein);
+    }
+    return y;
+  }
+
+  function drawGoal(ctx, K, C, img, name, body) {
+    const t = targets();
+    let y = drawHeader(ctx, K, C, img, `${name ? name + "的" : ""}每日所需`, dateFull(today()));
+    ctx.fillStyle = C["accent-soft"]; rrect(ctx, PX, y, PCW, 210, 32); ctx.fill();
+    K.text("建議熱量", PX + 36, y + 56, { px: 30, w: 700 });
+    const goalText = { lose: "減脂：每天少吃約 500 kcal", keep: "維持目前體重", gain: "增肌：每天多吃約 300 kcal" }[t.goal] || "";
+    K.text(goalText, PX + PCW - 36, y + 56, { px: 26, align: "right", color: C.hi, w: 700 });
+    const nw = K.text(kfmt(t.kcal), PX + 36, y + 164, { px: 96, kind: "n", w: 600, color: C.hi });
+    K.text(" kcal / 天", PX + 36 + nw, y + 160, { px: 30 });
+    y += 240;
+    const cells = [["蛋白質", t.protein, "g"], ["碳水", t.carbs, "g"], ["脂肪", t.fat, "g"], ["膳食纖維", t.fiber, "g"], ["鈉 上限", t.sodium, "mg"]];
+    const gap = 18, cw = (PCW - gap * 2) / 3, ch = 150;
+    cells.forEach(([k, v, u], i) => {
+      const cx = PX + (i % 3) * (cw + gap), cy = y + Math.floor(i / 3) * (ch + gap);
+      ctx.strokeStyle = C.line; ctx.lineWidth = 3; rrect(ctx, cx + 1.5, cy + 1.5, cw - 3, ch - 3, 26); ctx.stroke();
+      K.text(k, cx + 26, cy + 44, { px: 24, w: 700 });
+      const w = K.text(r0(v).toLocaleString(), cx + 26, cy + 106, { px: 48, kind: "n", w: 600 });
+      K.text(` ${u}/天`, cx + 26 + w, cy + 104, { px: 22 });
+    });
+    y += 2 * ch + gap + 36;
+    y = K.heading("怎麼算的", y);
+    const act = $("activity").selectedOptions[0]?.textContent || "";
+    const defs = [
+      ["基", C.accent, `基礎代謝率（BMR）${kfmt(t.bmr)} kcal`, "躺著休息一天也會用掉的熱量"],
+      ["每", C.accent, `每日總消耗熱量（TDEE）${kfmt(t.tdee)} kcal`, `BMR 加上活動量：${act}`],
+      ["建", C.hi, `建議熱量 ${kfmt(t.kcal)} kcal`, t.tdee - t.kcal > 1 ? `比 TDEE 少 ${kfmt(t.tdee - t.kcal)} kcal，一週約減 ${r1(((t.tdee - t.kcal) * 7) / 7700)} 公斤` : t.kcal - t.tdee > 1 ? `比 TDEE 多 ${kfmt(t.kcal - t.tdee)} kcal` : "吃到 TDEE，體重大致不變"]
+    ];
+    defs.forEach(([ch2, bg, a, b]) => {
+      const bw = K.badge(ch2, PX, y + 4, bg);
+      K.text(a, PX + bw + 16, y + 34, { px: 28, w: 700, max: PCW - bw - 16 });
+      K.text(b, PX + bw + 16, y + 74, { px: 24, max: PCW - bw - 16 });
+      y += 100;
+    });
+    if (body) {
+      y += 6; y = K.heading("身體數據", y);
+      const v = (id) => $(id).value;
+      const chips = [
+        v("sex") === "m" ? "男" : "女", v("age") && `${v("age")} 歲`, v("height") && `${v("height")} cm`, v("weight") && `${v("weight")} kg`,
+        +v("bodyfat") > 0 && `體脂 ${v("bodyfat")}%`, +v("targetWeight") > 0 && `目標 ${v("targetWeight")} kg`
+      ].filter(Boolean);
+      let x = PX;
+      chips.forEach((c) => {
+        const w = K.width(c, 26, "b", 700) + 40;
+        if (x + w > PX + PCW) { x = PX; y += 66; }
+        ctx.fillStyle = C["accent-soft"]; rrect(ctx, x, y, w, 52, 26); ctx.fill();
+        K.text(c, x + w / 2, y + 35, { px: 26, w: 700, align: "center" });
+        x += w + 14;
+      });
+      y += 66;
+    }
+    return y;
+  }
+
+  async function renderPic() {
+    const seq = ++PIC.seq, kind = PIC.kind;
+    const name = $("picName").value.trim().slice(0, 20), body = $("picBody").checked;
+    $("picSave").disabled = true;
+    const F = [cssVar("--font-display"), cssVar("--font-num"), cssVar("--font-body")];
+    try {
+      await Promise.race([
+        Promise.all([document.fonts.load(`700 40px ${F[0]}`, "今日紀錄每週統計每日所需小卡路里營養素吃了什麼基每建怎麼算的身體數據"), document.fonts.load(`600 40px ${F[1]}`, "0123456789,%kcal"), document.fonts.load(`400 40px ${F[2]}`, "今天已吃")]),
+        new Promise((r) => setTimeout(r, 2500))
+      ]);
+    } catch {}
+    const img = $("mascotImg");
+    if (!img.complete) await new Promise((r) => { img.addEventListener("load", r, { once: true }); img.addEventListener("error", r, { once: true }); setTimeout(r, 1500); });
+    if (seq !== PIC.seq) return;
+    const C = picColors();
+    const cv = document.createElement("canvas"); cv.width = PW; cv.height = 5200;
+    const ctx = cv.getContext("2d"), K = picKit(ctx, C);
+    let y = kind === "log" ? drawLog(ctx, K, C, img, name) : kind === "stats" ? drawStats(ctx, K, C, img, name, body) : drawGoal(ctx, K, C, img, name, body);
+    y = drawFooter(ctx, K, C, y);
+    const H = Math.min(5200, Math.ceil(y + PP + PM));
+    const out = document.createElement("canvas"); out.width = PW; out.height = H;
+    const o = out.getContext("2d");
+    o.fillStyle = C.bg; o.fillRect(0, 0, PW, H);
+    [[60, 30, 44, -0.3], [PW - 40, 90, 50, 0.3], [30, H - 120, 46, 0.2], [PW - 70, H - 30, 40, -0.2]].forEach(([x, yy, s]) => { o.globalAlpha = 0.12; paw(o, x, yy, s, C.accent); });
+    o.globalAlpha = 1;
+    o.shadowColor = "rgba(0,0,0,.08)"; o.shadowBlur = 24; o.shadowOffsetY = 6;
+    o.fillStyle = C.surface; rrect(o, PM, PM, PW - PM * 2, H - PM * 2, 40); o.fill();
+    o.shadowColor = "transparent";
+    o.drawImage(cv, 0, 0, PW, H, 0, 0, PW, H);
+    const blob = await new Promise((r) => out.toBlob(r, "image/png"));
+    if (seq !== PIC.seq || !blob) return;
+    if (PIC.url) URL.revokeObjectURL(PIC.url);
+    PIC.blob = blob; PIC.url = URL.createObjectURL(blob);
+    const label = { log: viewDate === today() ? "今日紀錄" : "飲食紀錄", stats: stat.mode === "week" ? "每週統計" : "每月統計", goal: "每日所需" }[kind];
+    PIC.fname = `小卡路里-${name ? name + "-" : ""}${label}-${kind === "log" ? viewDate : today()}.png`;
+    $("picImg").src = PIC.url; $("picImg").hidden = false; $("picBusy").hidden = true;
+    $("picSave").disabled = false;
+  }
+
+  function openPic(kind) {
+    PIC.kind = kind;
+    $("picName").value = $("nickname").value;
+    $("picBodyRow").hidden = kind === "log";
+    $("picTitle").textContent = `把「${{ log: "今日紀錄", stats: "統計", goal: "每日所需" }[kind]}」存成圖片`;
+    $("picImg").hidden = true; $("picBusy").hidden = false;
+    $("picSave").textContent = canShareFiles ? "📤 儲存／分享圖片" : "📥 下載圖片";
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    $("picHint").textContent = canShareFiles
+      ? (ios ? "按上面的按鈕後，在選單裡點「儲存影像」就會存到「照片」，也可以直接傳到 LINE。也可以長按圖片儲存。" : "按上面的按鈕後，可以選擇存到相簿或直接傳給朋友。也可以長按圖片儲存。")
+      : isTouch ? "也可以長按上面的圖片儲存。" : "會下載成 PNG 圖片檔。";
+    $("picModal").hidden = false; document.body.style.overflow = "hidden";
+    renderPic();
+  }
+  function closePic() { $("picModal").hidden = true; document.body.style.overflow = ""; PIC.seq++; }
+  document.querySelectorAll("[data-pic]").forEach((b) => b.addEventListener("click", () => openPic(b.dataset.pic)));
+  $("picClose").onclick = closePic;
+  $("picModal").addEventListener("click", (e) => { if (e.target === $("picModal")) closePic(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("picModal").hidden) closePic(); });
+  $("picName").addEventListener("input", () => {
+    $("nickname").value = $("picName").value.slice(0, 20); renderTargets();
+    clearTimeout(PIC.timer); PIC.timer = setTimeout(renderPic, 300);
+  });
+  try { $("picBody").checked = localStorage.getItem("picBody") !== "0"; } catch {}
+  $("picBody").addEventListener("change", () => { try { localStorage.setItem("picBody", $("picBody").checked ? "1" : "0"); } catch {} renderPic(); });
+  $("picSave").onclick = async () => {
+    if (!PIC.blob) return;
+    if (canShareFiles) {
+      const file = new File([PIC.blob], PIC.fname, { type: "image/png" });
+      if (navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+      }
+    }
+    const a = document.createElement("a"); a.href = PIC.url; a.download = PIC.fname; document.body.appendChild(a); a.click(); a.remove();
+  };
   // First visit: health notice that must be acknowledged once.
   (() => {
     const KEY = "consent-v1";
