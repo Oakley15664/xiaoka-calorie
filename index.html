@@ -201,7 +201,10 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .kbar-marks span.r { transform: translateX(-100%); }
 .kbar-marks b { font-family: var(--font-num); font-weight: 600; }
 .kbar-marks .lim { color: var(--accent); font-weight: 700; }
-.kcalsum .defs { margin: 2px 0 0; font-size: 12px; line-height: 1.6; }
+.kcalsum .defs { margin: 10px 0 0; font-size: 12px; line-height: 1.6; }
+.kcalsum .defs-h { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.kcalsum .defs-h .dn { margin-left: auto; font-family: var(--font-num); font-weight: 600; white-space: nowrap; }
+.kcalsum .defs-h .dn small { font-family: var(--font-body); font-weight: 400; font-size: 11px; }
 .kcalsum .hint { margin: 2px 0 0; font-size: 13px; }
 .kcalsum .hint a { color: var(--accent); font-weight: 700; }
 @media (max-width: 720px) { .kcalsum { margin-inline: -12px; padding-inline: 12px; } }
@@ -1198,9 +1201,9 @@ textarea, input, select { border-radius: 14px !important; }
           ${marks.map((m) => `<i class="tick ${m.k}" style="left:${pos(m.v)}%"></i>`).join("")}
         </div>
         <div class="kbar-marks bot" style="height:${botRows * 26 + 2}px">${bot.map((m) => label(m, false)).join("")}</div>
-        <p class="defs"><i class="badge">基</i> <b>基礎代謝率（BMR）${n(tg.bmr)} kcal</b>：什麼都不做、躺著休息一天也會用掉的熱量，用來維持心跳、呼吸和體溫。</p>
-        <p class="defs"><i class="badge">每</i> <b>每日總消耗熱量（TDEE）${n(tg.tdee)} kcal</b>：BMR 再加上走路、上班、做家事、運動用掉的熱量，就是你一天實際消耗多少。吃到 TDEE 體重大致不變。</p>
-        <p class="defs"><i class="badge">建</i> <b>建議上限 ${n(lim)} kcal</b>：${diff > 0 ? `比 TDEE 少 ${diff.toLocaleString()} kcal，每天這樣吃，大約一週可以減 ${r1((diff * 7) / 7700)} 公斤。` : diff < 0 ? `比 TDEE 多 ${(-diff).toLocaleString()} kcal，用來增重。` : "跟 TDEE 一樣，用來維持體重。"}${lim < tg.bmr ? "現在的建議上限比 BMR 還低，容易餓、掉肌肉，不建議長期這樣吃。" : "盡量不要長期吃得比 BMR 還少，容易餓、掉肌肉。"}</p>
+        <div class="defs"><div class="defs-h"><i class="badge">基</i><b>基礎代謝率（BMR）</b><span class="dn">${n(tg.bmr)} <small>kcal</small></span></div>什麼都不做、躺著休息一天也會用掉的熱量，用來維持心跳、呼吸和體溫。</div>
+        <div class="defs"><div class="defs-h"><i class="badge">每</i><b>每日總消耗熱量（TDEE）</b><span class="dn">${n(tg.tdee)} <small>kcal</small></span></div>BMR 再加上走路、上班、做家事、運動用掉的熱量，就是你一天實際消耗多少。吃到 TDEE 體重大致不變。</div>
+        <div class="defs"><div class="defs-h"><i class="badge">建</i><b>建議上限</b><span class="dn">${n(lim)} <small>kcal</small></span></div>${diff > 0 ? `比 TDEE 少 ${diff.toLocaleString()} kcal，每天這樣吃，大約一週可以減 ${r1((diff * 7) / 7700)} 公斤。` : diff < 0 ? `比 TDEE 多 ${(-diff).toLocaleString()} kcal，用來增重。` : "跟 TDEE 一樣，用來維持體重。"}${lim < tg.bmr ? "現在的建議上限比 BMR 還低，容易餓、掉肌肉，不建議長期這樣吃。" : "盡量不要長期吃得比 BMR 還少，容易餓、掉肌肉。"}</div>
         <p class="hint">${over
           ? `超過 ${n(rest)} kcal。偶爾一天沒關係，看「統計」的一週平均更準。`
           : `這些數字是照<a href="#goalSec">每日所需</a>算的，填好身高、體重和活動量會更準。`}</p>`;
@@ -1979,13 +1982,16 @@ textarea, input, select { border-radius: 14px !important; }
     y = K.heading("怎麼算的", y);
     const act = $("activity").selectedOptions[0]?.textContent || "";
     const defs = [
-      ["基", C.accent, `基礎代謝率（BMR）${kfmt(t.bmr)} kcal`, "躺著休息一天也會用掉的熱量"],
-      ["每", C.accent, `每日總消耗熱量（TDEE）${kfmt(t.tdee)} kcal`, `BMR 加上活動量：${act}`],
-      ["建", C.hi, `建議熱量 ${kfmt(t.kcal)} kcal`, t.tdee - t.kcal > 1 ? `比 TDEE 少 ${kfmt(t.tdee - t.kcal)} kcal，一週約減 ${r1(((t.tdee - t.kcal) * 7) / 7700)} 公斤` : t.kcal - t.tdee > 1 ? `比 TDEE 多 ${kfmt(t.kcal - t.tdee)} kcal` : "吃到 TDEE，體重大致不變"]
+      ["基", C.accent, "基礎代謝率（BMR）", t.bmr, "躺著休息一天也會用掉的熱量"],
+      ["每", C.accent, "每日總消耗熱量（TDEE）", t.tdee, `BMR 加上活動量：${act}`],
+      ["建", C.hi, "建議熱量", t.kcal, t.tdee - t.kcal > 1 ? `比 TDEE 少 ${kfmt(t.tdee - t.kcal)} kcal，一週約減 ${r1(((t.tdee - t.kcal) * 7) / 7700)} 公斤` : t.kcal - t.tdee > 1 ? `比 TDEE 多 ${kfmt(t.kcal - t.tdee)} kcal` : "吃到 TDEE，體重大致不變"]
     ];
-    defs.forEach(([ch2, bg, a, b]) => {
+    defs.forEach(([ch2, bg, a, num, b]) => {
       const bw = K.badge(ch2, PX, y + 4, bg);
-      K.text(a, PX + bw + 16, y + 34, { px: 28, w: 700, max: PCW - bw - 16 });
+      const kw = K.width(" kcal", 22), nw = K.width(kfmt(num), 32, "n", 600);
+      K.text(a, PX + bw + 16, y + 34, { px: 28, w: 700, max: PCW - bw - 16 - nw - kw - 20 });
+      K.text(kfmt(num), PX + PCW - kw, y + 34, { px: 32, kind: "n", w: 600, align: "right" });
+      K.text(" kcal", PX + PCW, y + 33, { px: 22, align: "right" });
       K.text(b, PX + bw + 16, y + 74, { px: 24, max: PCW - bw - 16 });
       y += 100;
     });
