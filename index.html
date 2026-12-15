@@ -776,7 +776,7 @@ textarea, input, select { border-radius: 14px !important; }
   function renderTargets() {
     const t = targets();
     const cells = [
-      ["熱量", r0(t.kcal), "kcal"], ["蛋白質", r0(t.protein), "g"], ["碳水", r0(t.carbs), "g"],
+      ["建議熱量", r0(t.kcal), "kcal"], ["蛋白質", r0(t.protein), "g"], ["碳水", r0(t.carbs), "g"],
       ["脂肪", r0(t.fat), "g"], ["膳食纖維", r0(t.fiber), "g"], ["鈉 上限", t.sodium, "mg"]
     ];
     $("targets").innerHTML = cells.map(([k, v, u]) =>
