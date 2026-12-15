@@ -1795,12 +1795,27 @@ textarea, input, select { border-radius: 14px !important; }
     K.text(sub, tx, y + 112, { px: 30, max: tw });
     return y + s + 44;
   }
+  // QR code for https://xiaoka-calorie.vercel.app/ (version 3, level M), precomputed so no QR library or
+  // outside service is needed. Each entry is one row of 29 modules as a hex bitmask, leftmost module = highest bit.
+  const QR = ["1fc94f7f", "10528741", "1746245d", "1748865d", "175b925d", "104a6741", "1fd5557f", "00062a00", "154e1b12", "09b2a9c9", "00c74127", "06a1dc52", "054178cb", "16374dc9", "18709c7b", "011d292a", "1b430b4b", "0ea799cd", "15c75db3", "0c34ef3a", "17dc4bf0", "00115b17", "1fc8835b", "104f2d1b", "175c19f1", "174d9037", "17541139", "10479ba2", "1fddff8b"];
+  function drawQR(ctx, x, y, size, ink) {
+    const n = QR.length, quiet = 3, m = Math.floor(size / (n + quiet * 2)), full = m * (n + quiet * 2);
+    ctx.fillStyle = "#ffffff"; rrect(ctx, x, y, full, full, 18); ctx.fill();
+    ctx.fillStyle = ink;
+    QR.forEach((hex, r) => {
+      const bits = parseInt(hex, 16);
+      for (let c = 0; c < n; c++) if ((bits / 2 ** (n - 1 - c)) & 1) ctx.fillRect(x + (quiet + c) * m, y + (quiet + r) * m, m, m);
+    });
+    return full;
+  }
   function drawFooter(ctx, K, C, y) {
-    y += 16; ctx.fillStyle = C.line; ctx.fillRect(PX, y, PCW, 3); y += 54;
-    paw(ctx, PX + 16, y - 12, 30, C.accent);
-    K.text("小卡路里", PX + 44, y, { px: 30, kind: "d", w: 700 });
-    K.text("xiaoka-calorie.vercel.app", PX + PCW, y, { px: 24, kind: "n", align: "right" });
-    return y + 20;
+    y += 16; ctx.fillStyle = C.line; ctx.fillRect(PX, y, PCW, 3); y += 32;
+    const qs = drawQR(ctx, PX + PCW - 210, y, 210, "#1a1816");
+    paw(ctx, PX + 18, y + 48, 34, C.accent);
+    K.text("小卡路里", PX + 50, y + 62, { px: 38, kind: "d", w: 700 });
+    K.text("拍照記熱量，掃 QR Code 一起用", PX, y + 118, { px: 26, w: 700, max: PCW - qs - 30 });
+    K.text("xiaoka-calorie.vercel.app", PX, y + 160, { px: 24, kind: "n", max: PCW - qs - 30 });
+    return y + qs;
   }
 
   // Calorie bar with 基 / 每 above and 建 below, same layout as on the page.
