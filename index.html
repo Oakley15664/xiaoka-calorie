@@ -1979,7 +1979,7 @@ textarea, input, select { border-radius: 14px !important; }
     let y = drawHeader(ctx, K, C, img, `${name ? name + "的" : ""}每日所需`, dateFull(today()));
     ctx.fillStyle = C["accent-soft"]; rrect(ctx, PX, y, PCW, 210, 32); ctx.fill();
     K.text("建議熱量", PX + 36, y + 56, { px: 30, w: 700 });
-    const goalText = { lose: "減脂：每天少吃約 500 kcal", keep: "維持目前體重", gain: "增肌：每天多吃約 300 kcal" }[t.goal] || "";
+    const goalText = { lose: `減脂：每天少吃約 ${kfmt(t.tdee - t.kcal)} kcal`, keep: "維持目前體重", gain: `增肌：每天多吃約 ${kfmt(t.kcal - t.tdee)} kcal` }[t.goal] || "";
     K.text(goalText, PX + PCW - 36, y + 56, { px: 26, align: "right", color: C.hi, w: 700 });
     const nw = K.text(kfmt(t.kcal), PX + 36, y + 164, { px: 96, kind: "n", w: 600, color: C.hi });
     K.text(" kcal / 天", PX + 36 + nw, y + 160, { px: 30 });
