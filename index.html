@@ -1587,7 +1587,7 @@ textarea, input, select { border-radius: 14px !important; }
       setStatus("這是體重機的數據，已經填到「我一天需要多少」那一區了。");
       return true;
     }
-    if (!data || typeof data !== "object") { setStatus("讀不到 AI 的結果。請確認複製的是整段回答（要包含 { 和 }），或跟 AI 說「只回 JSON」再複製一次。", true); return false; }
+    if (!data || typeof data !== "object") { setStatus(`讀不到 AI 的結果。請確認複製的是整段回答（要包含 { 和 }），或跟 AI 說「只回 JSON」再複製一次。剪貼簿裡讀到的開頭是：「${raw.replace(/\s+/g, " ").slice(0, 40)}${raw.length > 40 ? "…" : ""}」`, true); return false; }
     if (data.is_food === false) { setStatus("AI 說這張照片裡看不到食物，換一張試試。", true); return false; }
     data.items = (Array.isArray(data.items) ? data.items : []).filter((it) => it && typeof it === "object");
     if (!data.items.length) { setStatus("結果裡沒有食物項目，請 AI 再分析一次。", true); return false; }
