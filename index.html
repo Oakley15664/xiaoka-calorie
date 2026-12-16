@@ -1539,6 +1539,9 @@ textarea, input, select { border-radius: 14px !important; }
   function parseAnswer(t) {
     t = String(t || "")
       .replace(/[​-‍﻿]/g, "")
+      // Phones (e.g. ChatGPT on Android) can copy pretty-printed JSON with non-breaking or other Unicode spaces,
+      // which JSON.parse rejects; turn them into normal spaces.
+      .replace(/[\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/g, " ")
       .replace(/```[a-zA-Z]*/g, "\n")
       .replace(/[“”＂]/g, '"').replace(/[‘’]/g, "'");
     if (!/[{]/.test(t)) t = t.replace(/｛/g, "{").replace(/｝/g, "}").replace(/：/g, ":").replace(/，/g, ",").replace(/［/g, "[").replace(/］/g, "]");
