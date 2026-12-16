@@ -1545,8 +1545,10 @@ textarea, input, select { border-radius: 14px !important; }
       .replace(/```[a-zA-Z]*/g, "\n")
       .replace(/[“”＂]/g, '"').replace(/[‘’]/g, "'");
     if (!/[{]/.test(t)) t = t.replace(/｛/g, "{").replace(/｝/g, "}").replace(/：/g, ":").replace(/，/g, ",").replace(/［/g, "[").replace(/］/g, "]");
+    // Raw line breaks or tabs inside a "string" (some apps wrap long text when copying) make JSON.parse fail.
+    const fixStrings = (y) => { let out = "", str = false, esc = false; for (const c of y) { if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; else if (c < " ") { out += " "; continue; } } else if (c === '"') str = true; out += c; } return out; };
     const tryParse = (x) => {
-      const fixes = [(y) => y, (y) => y.replace(/,\s*([}\]])/g, "$1"), (y) => y.replace(/\/\/[^\n"]*$/gm, "").replace(/,\s*([}\]])/g, "$1").replace(/:\s*NaN/g, ": null")];
+      const fixes = [(y) => y, fixStrings, (y) => y.replace(/,\s*([}\]])/g, "$1"), (y) => y.replace(/\/\/[^\n"]*$/gm, "").replace(/,\s*([}\]])/g, "$1").replace(/:\s*NaN/g, ": null")];
       for (const f of fixes) { try { const v = JSON.parse(f(x)); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} }
       return null;
     };
@@ -1568,8 +1570,23 @@ textarea, input, select { border-radius: 14px !important; }
       if (Array.isArray(v.items) || "weight_kg" in v || "body_fat_pct" in v) return normalize(v);
       first = first || v;
     }
+    // Outer object still broken: rebuild it from the item objects that do parse.
+    if (!first) {
+      const items = blocks.map(tryParse).filter((v) => v && "kcal" in v && ("name" in v || "portion" in v));
+      if (items.length) {
+        const title = (t.match(/"title"\s*:\s*"([^"]*)"/) || [])[1], summary = (t.match(/"summary"\s*:\s*"([^"]*)"/) || [])[1];
+        return normalize({ is_food: true, title: title || items[0].name, summary: summary || "", items });
+      }
+    }
     const a = t.indexOf("{"), b = t.lastIndexOf("}");
     return first ? normalize(first) : (a >= 0 && b > a ? normalize(tryParse(t.slice(a, b + 1))) : null);
+  }
+  // Short hint for debugging a failed paste: length, where JSON.parse stopped, and the odd characters there.
+  function parseDiag(raw) {
+    const a = raw.indexOf("{"), b = raw.lastIndexOf("}"), body = a >= 0 && b > a ? raw.slice(a, b + 1) : raw;
+    let where = "";
+    try { JSON.parse(body); } catch (e) { const m = String(e.message).match(/position (\d+)/); const i = m ? +m[1] : -1; where = i >= 0 ? `@${i} ` + [...body.slice(Math.max(0, i - 2), i + 3)].map((c) => c.charCodeAt(0).toString(16)).join(" ") : String(e.message).slice(0, 40); }
+    return `長度 ${raw.length}，${b > a ? "有" : "沒有"}結尾 }，${where}`;
   }
   // Numbers may come back as "300 kcal" or "約 20"; keep just the number.
   function normalize(v) {
@@ -1590,7 +1607,7 @@ textarea, input, select { border-radius: 14px !important; }
       setStatus("這是體重機的數據，已經填到「我一天需要多少」那一區了。");
       return true;
     }
-    if (!data || typeof data !== "object") { setStatus(`讀不到 AI 的結果。請確認複製的是整段回答（要包含 { 和 }），或跟 AI 說「只回 JSON」再複製一次。剪貼簿裡讀到的開頭是：「${raw.replace(/\s+/g, " ").slice(0, 40)}${raw.length > 40 ? "…" : ""}」`, true); return false; }
+    if (!data || typeof data !== "object") { setStatus(`讀不到 AI 的結果。請確認複製的是整段回答（要包含 { 和 }），或跟 AI 說「只回 JSON」再複製一次。剪貼簿裡讀到的開頭是：「${raw.replace(/\s+/g, " ").slice(0, 40)}${raw.length > 40 ? "…" : ""}」（技術資訊：${parseDiag(raw)}）`, true); return false; }
     if (data.is_food === false) { setStatus("AI 說這張照片裡看不到食物，換一張試試。", true); return false; }
     data.items = (Array.isArray(data.items) ? data.items : []).filter((it) => it && typeof it === "object");
     if (!data.items.length) { setStatus("結果裡沒有食物項目，請 AI 再分析一次。", true); return false; }
