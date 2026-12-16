@@ -1547,8 +1547,10 @@ textarea, input, select { border-radius: 14px !important; }
     if (!/[{]/.test(t)) t = t.replace(/｛/g, "{").replace(/｝/g, "}").replace(/：/g, ":").replace(/，/g, ",").replace(/［/g, "[").replace(/］/g, "]");
     // Raw line breaks or tabs inside a "string" (some apps wrap long text when copying) make JSON.parse fail.
     const fixStrings = (y) => { let out = "", str = false, esc = false; for (const c of y) { if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; else if (c < " ") { out += " "; continue; } } else if (c === '"') str = true; out += c; } return out; };
+    // ChatGPT on Android copies replies as Markdown, escaping brackets and such: "items": \[ {...} \]
+    const unMd = (y) => y.replace(/\\([[\]_*#()\-{}<>!+.|`~])/g, "$1");
     const tryParse = (x) => {
-      const fixes = [(y) => y, fixStrings, (y) => y.replace(/,\s*([}\]])/g, "$1"), (y) => y.replace(/\/\/[^\n"]*$/gm, "").replace(/,\s*([}\]])/g, "$1").replace(/:\s*NaN/g, ": null")];
+      const fixes = [(y) => y, fixStrings, (y) => fixStrings(unMd(y)), (y) => fixStrings(unMd(y)).replace(/,\s*([}\]])/g, "$1"), (y) => y.replace(/,\s*([}\]])/g, "$1"), (y) => y.replace(/\/\/[^\n"]*$/gm, "").replace(/,\s*([}\]])/g, "$1").replace(/:\s*NaN/g, ": null")];
       for (const f of fixes) { try { const v = JSON.parse(f(x)); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} }
       return null;
     };
