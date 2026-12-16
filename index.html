@@ -2151,9 +2151,9 @@ textarea, input, select { border-radius: 14px !important; }
     $("picSave").disabled = false;
   }
 
-  // 頭像：小卡（狗）＋第一組貼圖 40 張橘貓（mascots/av/01～40.webp），選的存在這支手機；沒選過就跟著主角（橘貓預設 18 喝奶茶）
+  // 頭像：小卡（狗）＋第一組貼圖挑出的 17 張橘貓（mascots/av/NN.webp，NN＝第一組編號），選的存在這支手機；沒選過就跟著主角（橘貓預設 18 喝奶茶）
   const AVATARS = [{ id: "dog", label: "小卡", src: DOG_SRC }].concat(
-    Array.from({ length: 40 }, (_, i) => { const n = String(i + 1).padStart(2, "0"); return { id: "c" + n, label: `橘貓貼圖 ${n}`, src: `/mascots/av/${n}.webp` }; }));
+    "01 02 03 04 05 06 17 18 20 24 30 31 32 33 34 36 40".split(" ").map((n) => ({ id: "c" + n, label: `橘貓貼圖 ${n}`, src: `/mascots/av/${n}.webp` })));   // 12/16 使用者從 40 張挑的
   const AV_OLD = { milktea: "c18", look: "c38", thumb: "c05", coffee: "c30", peek: "c37" };   // 12/16 第一版只有 5 張時的代號
   const AV_IMG = {};
   function avatarId() {
