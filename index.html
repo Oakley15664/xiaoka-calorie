@@ -431,6 +431,27 @@ textarea, input, select { border-radius: 14px !important; }
 .pwa { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
 .pwa summary, #guide summary { cursor: pointer; font-weight: 700; }
 .pwa h3 { font-size: 15px; margin: 12px 0 4px; }
+/* 存成圖片範例：收在 details 裡，打開才載入圖片；左右按鈕或滑動切換 */
+.pics summary { cursor: pointer; font-weight: 700; }
+.pics .notes { margin: 8px 0 10px; }
+.pic-car { position: relative; }
+.pic-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 16px; background: var(--accent-soft); }
+.pic-track::-webkit-scrollbar { display: none; }
+.pic-track figure { flex: 0 0 100%; margin: 0; padding: 14px; scroll-snap-align: center; display: grid; justify-items: center; gap: 8px; box-sizing: border-box; }
+.pic-track img { width: auto; max-width: 100%; height: min(440px, 62vh); object-fit: contain; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.pic-track figcaption { font-size: 14px; font-weight: 700; }
+.pic-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.pic-nav:disabled { opacity: .35; cursor: default; }
+.pic-prev { left: 6px; } .pic-next { right: 6px; }
+.avlabel { font-size: 14px; font-weight: 500; }
+.avpick { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none; }
+.avpick::-webkit-scrollbar { display: none; }
+.avpick button { flex: 0 0 auto; width: auto; min-width: 0; min-height: 0; margin: 0; display: block; padding: 3px; border: 2px solid transparent; border-radius: 16px; background: none; cursor: pointer; font: inherit; font-size: 12px; color: var(--ink); }
+.avpick img { width: 52px; height: 52px; border-radius: 13px; object-fit: cover; display: block; background: var(--accent-soft); }
+.avpick button[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.pic-dots { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.pic-dots button { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; }
+.pic-dots button[aria-current="true"] { background: var(--accent); }
 .pwa #pwaInstall { margin-top: 10px; width: 100%; }
 
 .pickers { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
@@ -445,6 +466,7 @@ textarea, input, select { border-radius: 14px !important; }
     <h2 id="picTitle">存成圖片</h2>
     <div class="pic-wrap"><p class="notes" id="picBusy">圖片產生中…</p><img id="picImg" alt="要儲存的圖片預覽" hidden></div>
     <div class="field"><label for="picName">名字（選填，會寫在圖上）</label><input type="text" id="picName" maxlength="20" placeholder="例：小明"></div>
+    <div class="field"><span class="avlabel" id="avLabel">頭像</span><div class="avpick" id="avPick" role="radiogroup" aria-labelledby="avLabel"></div></div>
     <label class="consent-check" id="picBodyRow"><input type="checkbox" id="picBody" checked><span>顯示身體數字（性別、年齡、身高、體重、體脂）</span></label>
     <button class="primary" id="picSave" disabled>📥 下載圖片</button>
     <p class="notes" id="picHint"></p>
@@ -681,6 +703,21 @@ textarea, input, select { border-radius: 14px !important; }
       <li><div class="ico" aria-hidden="true"><i>3</i>🐶</div><div><strong>一鍵貼上</strong><span>回到這裡按「📋 一鍵貼上並記錄」</span></div></li>
     </ol>
     <div class="flow-done"><img id="flowDoneImg" src="/icon-192.png" alt="" aria-hidden="true"><div class="bubble" id="flowDoneSay">汪！小卡幫你算好熱量、記進今天了 ✓</div></div>
+    <details id="picSamples" class="pwa pics">
+      <summary>📷 存成圖片長這樣</summary>
+      <p class="notes">在「今日紀錄」「每週／每月統計」「每日所需」按「📷 存成圖片」，就能存成下面這種圖，傳給朋友或發限動。點圖可以看大張。（範例是假資料）</p>
+      <div class="pic-car">
+        <div class="pic-track" id="picTrack">
+          <figure><a href="/samples/pic-log.webp" target="_blank" rel="noopener"><img src="/samples/pic-log.webp" width="720" height="1204" loading="lazy" alt="今日紀錄的圖片範例"></a><figcaption>今日紀錄</figcaption></figure>
+          <figure><a href="/samples/pic-week.webp" target="_blank" rel="noopener"><img src="/samples/pic-week.webp" width="720" height="1713" loading="lazy" alt="每週統計的圖片範例"></a><figcaption>每週統計</figcaption></figure>
+          <figure><a href="/samples/pic-month.webp" target="_blank" rel="noopener"><img src="/samples/pic-month.webp" width="720" height="1713" loading="lazy" alt="每月統計的圖片範例"></a><figcaption>每月統計</figcaption></figure>
+          <figure><a href="/samples/pic-goal.webp" target="_blank" rel="noopener"><img src="/samples/pic-goal.webp" width="720" height="1503" loading="lazy" alt="每日所需的圖片範例"></a><figcaption>每日所需</figcaption></figure>
+        </div>
+        <button class="pic-nav pic-prev" id="picPrev" aria-label="上一張">‹</button>
+        <button class="pic-nav pic-next" id="picNext" aria-label="下一張">›</button>
+      </div>
+      <div class="pic-dots" id="picDots"></div>
+    </details>
     <details id="pwaGuide" class="pwa">
       <summary>📱 放到手機桌面，像 App 一樣打開</summary>
       <p class="notes" id="pwaDone" hidden>✓ 你現在就是從手機桌面打開的，不用再設定。</p>
@@ -1801,43 +1838,53 @@ textarea, input, select { border-radius: 14px !important; }
   }
   function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
+  // 存圖的頭貼：圓角方框（比圓形露出更多臉）。圖由使用者在「存成圖片」視窗挑（AVATARS）。
   function drawHeader(ctx, K, C, img, title, sub) {
-    const y = PX, s = 128;
-    ctx.save(); ctx.beginPath(); ctx.arc(PX + s / 2, y + s / 2, s / 2, 0, Math.PI * 2); ctx.closePath();
-    ctx.fillStyle = C["accent-soft"]; ctx.fill(); ctx.clip();
+    const y = PX, s = 136, r = 34;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.12)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+    rrect(ctx, PX, y, s, s, r); ctx.fillStyle = C["accent-soft"]; ctx.fill(); ctx.restore();
+    ctx.save(); rrect(ctx, PX, y, s, s, r); ctx.clip();
     if (img && img.naturalWidth) {
       const m = Math.min(img.naturalWidth, img.naturalHeight);
       try { ctx.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, PX, y, s, s); } catch {}
     }
     ctx.restore();
-    ctx.lineWidth = 6; ctx.strokeStyle = C.accent; ctx.beginPath(); ctx.arc(PX + s / 2, y + s / 2, s / 2 - 3, 0, Math.PI * 2); ctx.stroke();
     const tx = PX + s + 32, tw = PCW - s - 32;
     let px = 60; while (px > 36 && K.width(title, px, "d", 700) > tw) px -= 2;
-    K.text(title, tx, y + 64, { px, kind: "d", w: 700, max: tw });
-    K.text(sub, tx, y + 112, { px: 30, max: tw });
-    return y + s + 44;
+    K.text(title, tx, y + 68, { px, kind: "d", w: 700, max: tw });
+    K.text(sub, tx, y + 116, { px: 30, max: tw });
+    return y + s + 40;
   }
   // QR code for https://xiaoka-calorie.vercel.app/ (version 3, level M), precomputed so no QR library or
   // outside service is needed. Each entry is one row of 29 modules as a hex bitmask, leftmost module = highest bit.
   const QR = ["1fc94f7f", "10528741", "1746245d", "1748865d", "175b925d", "104a6741", "1fd5557f", "00062a00", "154e1b12", "09b2a9c9", "00c74127", "06a1dc52", "054178cb", "16374dc9", "18709c7b", "011d292a", "1b430b4b", "0ea799cd", "15c75db3", "0c34ef3a", "17dc4bf0", "00115b17", "1fc8835b", "104f2d1b", "175c19f1", "174d9037", "17541139", "10479ba2", "1fddff8b"];
-  function drawQR(ctx, x, y, size, ink) {
-    const n = QR.length, quiet = 3, m = Math.floor(size / (n + quiet * 2)), full = m * (n + quiet * 2);
-    ctx.fillStyle = "#ffffff"; rrect(ctx, x, y, full, full, 18); ctx.fill();
-    ctx.fillStyle = ink;
+  // Light tile + theme ink when the card is light; on a dark card keep a cream tile with dark ink so phones still scan it.
+  function lum(c) { const [r, g, b] = (c.match(/[\d.]+/g) || [255, 255, 255]).map(Number); return 0.299 * r + 0.587 * g + 0.114 * b; }
+  function drawQR(ctx, x, y, size, C) {
+    const n = QR.length, quiet = 2, m = Math.floor(size / (n + quiet * 2)), full = m * (n + quiet * 2);
+    const light = lum(C.surface) > 160 && lum(C.ink) < 90;
+    ctx.fillStyle = light ? C.surface : "#fffdf9"; rrect(ctx, x, y, full, full, 22); ctx.fill();
+    ctx.fillStyle = light ? C.ink : "#1a1816";
     QR.forEach((hex, r) => {
       const bits = parseInt(hex, 16);
       for (let c = 0; c < n; c++) if ((bits / 2 ** (n - 1 - c)) & 1) ctx.fillRect(x + (quiet + c) * m, y + (quiet + r) * m, m, m);
     });
     return full;
   }
+  // Footer sits in a soft rounded panel (same style as the body-data cells) with the QR as a tile inside it,
+  // instead of a bare white square next to the text.
   function drawFooter(ctx, K, C, y) {
-    y += 16; ctx.fillStyle = C.line; ctx.fillRect(PX, y, PCW, 3); y += 32;
-    const qs = drawQR(ctx, PX + PCW - 210, y, 210, "#1a1816");
-    paw(ctx, PX + 18, y + 48, 34, C.accent);
-    K.text("小卡路里", PX + 50, y + 62, { px: 38, kind: "d", w: 700 });
-    K.text("拍照記熱量，掃 QR Code 一起用", PX, y + 118, { px: 26, w: 700, max: PCW - qs - 30 });
-    K.text("xiaoka-calorie.vercel.app", PX, y + 160, { px: 24, kind: "n", max: PCW - qs - 30 });
-    return y + qs;
+    y += 20;
+    const pad = 22, qsz = 198, ph = qsz + pad * 2;
+    ctx.fillStyle = C["accent-soft"]; rrect(ctx, PX, y, PCW, ph, 30); ctx.fill();
+    ctx.globalAlpha = 0.5; ctx.fillStyle = C.surface; ctx.fill(); ctx.globalAlpha = 1;   // 底板淡一點：accent-soft 和卡片底色各半
+    const qs = drawQR(ctx, PX + PCW - pad - qsz, y + pad, qsz, C);
+    const tx = PX + 34, tmax = PCW - qs - pad - 34 - 30, ty = y + (ph - 150) / 2;
+    paw(ctx, tx + 18, ty + 26, 34, C.accent);
+    K.text("小卡路里", tx + 50, ty + 40, { px: 38, kind: "d", w: 700 });
+    K.text("拍照記熱量，掃 QR Code 一起用", tx, ty + 96, { px: 26, w: 700, max: tmax });
+    K.text("xiaoka-calorie.vercel.app", tx, ty + 138, { px: 24, kind: "n", max: tmax });
+    return y + ph;
   }
 
   // Calorie bar with 基 / 每 above and 建 below, same layout as on the page.
@@ -2076,7 +2123,7 @@ textarea, input, select { border-radius: 14px !important; }
         new Promise((r) => setTimeout(r, 2500))
       ]);
     } catch {}
-    const img = $("mascotImg");
+    const img = avatarImg();
     if (!img.complete) await new Promise((r) => { img.addEventListener("load", r, { once: true }); img.addEventListener("error", r, { once: true }); setTimeout(r, 1500); });
     if (seq !== PIC.seq) return;
     const C = picColors();
@@ -2104,6 +2151,35 @@ textarea, input, select { border-radius: 14px !important; }
     $("picSave").disabled = false;
   }
 
+  // 頭像：小卡（狗）＋第一組貼圖的橘貓 5 張，選的存在這支手機；沒選過就跟著主角（橘貓預設喝奶茶）
+  const AVATARS = [
+    { id: "dog", label: "小卡", src: DOG_SRC },
+    { id: "milktea", label: "喝奶茶", src: "/mascots/av-milktea.webp" },
+    { id: "look", label: "看著你", src: "/mascots/av-look.webp" },
+    { id: "thumb", label: "比讚", src: "/mascots/av-thumb.webp" },
+    { id: "coffee", label: "喝咖啡", src: "/mascots/av-coffee.webp" },
+    { id: "peek", label: "偷看", src: "/mascots/av-peek.webp" }
+  ];
+  const AV_IMG = {};
+  function avatarId() {
+    let id = ""; try { id = localStorage.getItem("picAvatar") || ""; } catch {}
+    return AVATARS.some((a) => a.id === id) ? id : getMascot() === "cat" ? "milktea" : "dog";
+  }
+  function avatarImg() {
+    const a = AVATARS.find((x) => x.id === avatarId());
+    if (!AV_IMG[a.id]) { AV_IMG[a.id] = new Image(); AV_IMG[a.id].src = a.src; }
+    return AV_IMG[a.id];
+  }
+  function renderAvPick() {
+    const box = $("avPick"), cur = avatarId();
+    if (!box.children.length) AVATARS.forEach((a) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.av = a.id; b.setAttribute("role", "radio");
+      b.setAttribute("aria-label", a.label); b.innerHTML = `<img src="${a.src}" alt="">`;
+      b.onclick = () => { try { localStorage.setItem("picAvatar", a.id); } catch {} renderAvPick(); renderPic(); };
+      box.appendChild(b);
+    });
+    [...box.children].forEach((b) => b.setAttribute("aria-checked", b.dataset.av === cur));
+  }
   function openPic(kind) {
     PIC.kind = kind;
     $("picName").value = $("nickname").value;
@@ -2116,6 +2192,7 @@ textarea, input, select { border-radius: 14px !important; }
       ? (ios ? "按上面的按鈕後，在選單裡點「儲存影像」就會存到「照片」，也可以直接傳到 LINE。也可以長按圖片儲存。" : "按上面的按鈕後，可以選擇存到相簿或直接傳給朋友。也可以長按圖片儲存。")
       : isTouch ? "也可以長按上面的圖片儲存。" : "會下載成 PNG 圖片檔。";
     $("picModal").hidden = false; document.body.style.overflow = "hidden";
+    renderAvPick();
     renderPic();
   }
   function closePic() { $("picModal").hidden = true; document.body.style.overflow = ""; PIC.seq++; }
@@ -2139,6 +2216,17 @@ textarea, input, select { border-radius: 14px !important; }
     }
     const a = document.createElement("a"); a.href = PIC.url; a.download = PIC.fname; document.body.appendChild(a); a.click(); a.remove();
   };
+  // 教學區「存成圖片長這樣」輪播：左右按鈕、圓點、手指滑動都可以
+  (() => {
+    const tr = $("picTrack"), figs = [...tr.children], dots = $("picDots");
+    const cur = () => Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+    const go = (i) => tr.scrollTo({ left: Math.max(0, Math.min(figs.length - 1, i)) * tr.clientWidth, behavior: "smooth" });
+    figs.forEach((f, i) => { const b = document.createElement("button"); b.setAttribute("aria-label", `第 ${i + 1} 張：${f.querySelector("figcaption").textContent}`); b.onclick = () => go(i); dots.appendChild(b); });
+    const sync = () => { const i = cur(); [...dots.children].forEach((b, k) => b.setAttribute("aria-current", k === i)); $("picPrev").disabled = i === 0; $("picNext").disabled = i === figs.length - 1; };
+    $("picPrev").onclick = () => go(cur() - 1); $("picNext").onclick = () => go(cur() + 1);
+    tr.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+    $("picSamples").addEventListener("toggle", sync); sync();
+  })();
   // First visit: health notice that must be acknowledged once.
   (() => {
     const KEY = "consent-v1";
