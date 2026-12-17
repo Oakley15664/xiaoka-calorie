@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="小卡路里">
 <meta name="description" content="拍照算熱量：用你自己的 AI（Claude 或 ChatGPT）分析餐點，紀錄每天吃了什麼。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 /* Layout: two-pane workbench — photo on the left, nutrition label on the right; daily targets and today's log below. */
 :root {
@@ -38,7 +38,7 @@
   --cheek: #f19ab0;
   --font-display: "Huninn", "LXGW WenKai TC", "Kaiti TC", "STKaiti", serif;
   --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-num: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1822,15 +1822,18 @@ textarea, input, select { border-radius: 14px !important; }
       text(ch, x + w / 2, y + 29, { px: 24, kind: "d", w: 700, color: C["accent-ink"], align: "center" }); return w;
     };
     // Nutrient bars: [name, value, target, unit, colour, warnWhenOver]
+    // Two lines per nutrient: name + % on the left, "eaten / target unit" on the right, full-width bar below.
     const bars = (rows, y) => {
-      const lw = 140, rw = 250, tx = PX + lw, tw = PCW - lw - rw;
       rows.forEach(([k, v, max, u, c, warnOver]) => {
-        const pct = max ? (v / max) * 100 : 0, over = warnOver && pct > 100;
-        text(k, PX, y + 30, { px: 28, w: 700 });
-        ctx.fillStyle = C["accent-soft"]; rrect(ctx, tx, y + 8, tw, 26, 13); ctx.fill();
-        if (pct > 0) { ctx.fillStyle = over ? C.warn : c; rrect(ctx, tx, y + 8, Math.max(26, (tw * Math.min(100, pct)) / 100), 26, 13); ctx.fill(); }
-        text(`${r0(pct)}%・${r0(v).toLocaleString()}${u}`, PX + PCW, y + 31, { px: 24, kind: "n", w: 600, align: "right", color: over ? C.warn : C.ink });
-        y += 54;
+        const pct = max ? (v / max) * 100 : 0, over = warnOver && pct > 100, col = over ? C.warn : C.ink;
+        text(k, PX, y + 32, { px: 28, w: 700, max: 100 });
+        text(`${r0(pct)}%`, PX + 112, y + 32, { px: 26, kind: "n", w: 600, color: over ? C.warn : C.hi });
+        const tail = ` / ${r0(max).toLocaleString()} ${u}`, tw = width(tail, 22);
+        text(tail, PX + PCW, y + 32, { px: 22, align: "right", color: col });
+        text(r0(v).toLocaleString(), PX + PCW - tw, y + 33, { px: 32, kind: "n", w: 600, align: "right", color: col });
+        ctx.fillStyle = C["accent-soft"]; rrect(ctx, PX, y + 48, PCW, 24, 12); ctx.fill();
+        if (pct > 0) { ctx.fillStyle = over ? C.warn : c; rrect(ctx, PX, y + 48, Math.max(24, (PCW * Math.min(100, pct)) / 100), 24, 12); ctx.fill(); }
+        y += 96;
       });
       return y;
     };
