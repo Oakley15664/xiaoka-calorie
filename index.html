@@ -469,6 +469,7 @@ textarea, input, select { border-radius: 14px !important; }
     <div class="field"><span class="avlabel" id="avLabel">頭像</span><div class="avpick" id="avPick" role="radiogroup" aria-labelledby="avLabel"></div></div>
     <label class="consent-check" id="picBodyRow"><input type="checkbox" id="picBody" checked><span>顯示身體數字（性別、年齡、身高、體重、體脂）</span></label>
     <button class="primary" id="picSave" disabled>📥 下載圖片</button>
+    <button id="picShare" hidden>📤 分享（LINE 等）</button>
     <p class="notes" id="picHint"></p>
     <button id="picClose">關閉</button>
   </div>
@@ -1768,6 +1769,7 @@ textarea, input, select { border-radius: 14px !important; }
   const PIC = { kind: null, blob: null, url: null, fname: "", timer: 0, seq: 0 };
   const PW = 1080, PM = 44, PP = 56, PX = PM + PP, PCW = PW - PX * 2;
   const isTouch = matchMedia("(pointer: coarse)").matches;
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const canShareFiles = (() => { try { return isTouch && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] }); } catch { return false; } })();
   const dateFull = (k) => { const d = new Date(k + "T00:00:00"); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
   const kfmt = (v) => r0(Math.abs(v)).toLocaleString();
@@ -2118,7 +2120,7 @@ textarea, input, select { border-radius: 14px !important; }
   async function renderPic() {
     const seq = ++PIC.seq, kind = PIC.kind;
     const name = $("picName").value.trim().slice(0, 20), body = $("picBody").checked;
-    $("picSave").disabled = true;
+    $("picSave").disabled = true; $("picShare").disabled = true;
     const F = [cssVar("--font-display"), cssVar("--font-num"), cssVar("--font-body")];
     try {
       await Promise.race([
@@ -2149,9 +2151,10 @@ textarea, input, select { border-radius: 14px !important; }
     if (PIC.url) URL.revokeObjectURL(PIC.url);
     PIC.blob = blob; PIC.url = URL.createObjectURL(blob);
     const label = { log: viewDate === today() ? "今日紀錄" : "飲食紀錄", stats: stat.mode === "week" ? "每週統計" : "每月統計", goal: "每日所需" }[kind];
-    PIC.fname = `小卡路里-${name ? name + "-" : ""}${label}-${kind === "log" ? viewDate : today()}.png`;
+    // ASCII file name: some browsers drop non-ASCII names and save as "download" with no .png, which galleries skip.
+    PIC.fname = `xiaoka-${kind === "stats" ? stat.mode : kind}-${kind === "log" ? viewDate : today()}.png`;
     $("picImg").src = PIC.url; $("picImg").hidden = false; $("picBusy").hidden = true;
-    $("picSave").disabled = false;
+    $("picSave").disabled = false; $("picShare").disabled = false;
   }
 
   // 頭像：小卡（狗）＋第一組貼圖挑出的 16 張橘貓（mascots/av/NN.webp，NN＝第一組編號），選的存在這支手機；沒選過就跟著主角（橘貓預設 18 喝奶茶）
@@ -2185,11 +2188,14 @@ textarea, input, select { border-radius: 14px !important; }
     $("picBodyRow").hidden = kind === "log";
     $("picTitle").textContent = `把「${{ log: "今日紀錄", stats: "統計", goal: "每日所需" }[kind]}」存成圖片`;
     $("picImg").hidden = true; $("picBusy").hidden = false;
-    $("picSave").textContent = canShareFiles ? "📤 儲存／分享圖片" : "📥 下載圖片";
-    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    $("picHint").textContent = canShareFiles
-      ? (ios ? "按上面的按鈕後，在選單裡點「儲存影像」就會存到「照片」，也可以直接傳到 LINE。也可以長按圖片儲存。" : "按上面的按鈕後，可以選擇存到相簿或直接傳給朋友。也可以長按圖片儲存。")
-      : isTouch ? "也可以長按上面的圖片儲存。" : "會下載成 PNG 圖片檔。";
+    // iPhone: a download goes to the Files app, so saving to Photos goes through the share sheet (儲存影像).
+    // Android: the share sheet has no "save to gallery", so the main button downloads (shows up in 相簿 › Download).
+    const shareFirst = canShareFiles && isIOS;
+    $("picSave").textContent = shareFirst ? "📤 儲存／分享圖片" : isTouch ? "📥 存到手機相簿" : "📥 下載圖片";
+    $("picShare").hidden = !canShareFiles || shareFirst;
+    $("picHint").textContent = shareFirst
+      ? "按上面的按鈕後，在選單裡點「儲存影像」就會存到「照片」，也可以直接傳到 LINE。也可以長按圖片儲存。"
+      : isTouch ? "圖片會存到手機的「下載」資料夾，打開相簿的「Download」就看得到。想直接傳給朋友，按「分享」。也可以長按圖片選「下載圖片」。" : "會下載成 PNG 圖片檔。";
     $("picModal").hidden = false; document.body.style.overflow = "hidden";
     renderAvPick();
     renderPic();
@@ -2205,9 +2211,14 @@ textarea, input, select { border-radius: 14px !important; }
   });
   try { $("picBody").checked = localStorage.getItem("picBody") !== "0"; } catch {}
   $("picBody").addEventListener("change", () => { try { localStorage.setItem("picBody", $("picBody").checked ? "1" : "0"); } catch {} renderPic(); });
+  const sharePic = async () => {
+    const file = new File([PIC.blob], PIC.fname, { type: "image/png" });
+    try { await navigator.share({ files: [file] }); return true; } catch (e) { return !!(e && e.name === "AbortError"); }
+  };
+  $("picShare").onclick = () => { if (PIC.blob) sharePic(); };
   $("picSave").onclick = async () => {
     if (!PIC.blob) return;
-    if (canShareFiles) {
+    if (canShareFiles && isIOS) {
       const file = new File([PIC.blob], PIC.fname, { type: "image/png" });
       if (navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === "AbortError") return; }
