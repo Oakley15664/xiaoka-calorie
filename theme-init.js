@@ -1,0 +1,1 @@
+try{var c=localStorage.getItem("color");document.documentElement.dataset.color=/^(mint|tea|xiaoka)$/.test(c)?c:"xiaoka";document.documentElement.dataset.mascot=localStorage.getItem("mascot")==="cat"?"cat":"dog";}catch(e){document.documentElement.dataset.color="xiaoka";}
